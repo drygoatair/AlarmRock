@@ -20,6 +20,8 @@ The pebble watch app is colour, touch and sound enabled (tested on Pebble Time 2
 - Remote open the Alarm Rock app on your pebble to enable sync
 - Allows you to define MORE than the normal pebble 8x total alarms on the watch. 
 	- When the alarms sound, the phone will automatically ensure to queue the NEXT 8x alarms
+- Back up and restore: export your whole alarm list to a file, and import it later — handy when reinstalling or moving to a new phone
+
 
 <img src="assets/screenshots/AlarmList_screenshot.png" width="200" alt="Phone — alarm list"> <img src="assets/screenshots/AlarmDetail_screenshot.png" width="200" alt="Phone — alarm detail">
 
