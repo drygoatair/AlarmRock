@@ -5,7 +5,7 @@ I was tired of not having a seamless integration between alarms and smart watche
 I got tired of  this, so I built me a better way: Pebble's openness means I can now set and manage my alarms on the Android app published here, and then control them at ringing time either on either my pebble watch, or on my phone.
 
 The pebble watch app is colour, touch and sound enabled (tested on Pebble Time 2) and also made and tested on pebble 2 Duo (minus the touch, obviously)
-## <img src="assets/screenshots/PebbleAlarmAppIcon_android_v0.2.png" alt="Android app icon"> Phone App Features 
+## <img src="assets/screenshots/PebbleAlarmAppIcon_android_v0.2.png" height="80" alt="Android app icon"> Phone App Features 
 - Create multiple alarms
 	- Name each alarm and select from a range of alarm icons to show when it sounds
 	- Select phone ringtone & vibration pattern (optional - watch only alarms fully supported)
@@ -14,14 +14,14 @@ The pebble watch app is colour, touch and sound enabled (tested on Pebble Time 2
 	- Nominate watch behaviour:
 		- Sound and Vibration pattern (optional - phone only alarms fully supported)
 		- Optional watch pre-trigger at `T minus 1min` (more on this in a sec)
-	- Sync the alarms to your pebble, and see the sync status
-	- Remote open the Alarm Rock app on your pebble to enable sync
-	- Allows you to define MORE than the normal pebble 8x total alarms on the watch. 
-		- When the alarms sound, the phone will automatically ensure to queue the NEXT 8x alarms
+- Sync the alarms to your pebble, and see the sync status
+- Remote open the Alarm Rock app on your pebble to enable sync
+- Allows you to define MORE than the normal pebble 8x total alarms on the watch. 
+	- When the alarms sound, the phone will automatically ensure to queue the NEXT 8x alarms
 
 <img src="assets/screenshots/AlarmList_screenshot.png" width="200" alt="Phone — alarm list"> <img src="assets/screenshots/AlarmDetail_screenshot.png" width="200" alt="Phone — alarm detail">
 
-## <img src="assets/screenshots/AlarmRock144.png" alt="Watch app icon"> Watch App Features
+## <img src="assets/screenshots/AlarmRock144.png" height="80" alt="Watch app icon"> Watch App Features
 - List synced alarms
 - Enable / disable individual alarms
 - When alarms sound, select the action to take from: Snooze, Dismiss on both watch and phone, or acknowledge on the watch when using the `T minus 1min` option.
