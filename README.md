@@ -1,6 +1,6 @@
 **Note:** Built 100% with AI. I used AI to build this for me, and people have since asked me to share it, so here it is....
 # Alarm Rock for pebble watches.
-Pebble App Link: (https://apps.repebble.com/07574105fbd2472e9055b82d)
+📲 **[Get it on the Pebble app store](https://apps.repebble.com/07574105fbd2472e9055b82d)**
 
 I was tired of not having a seamless integration between alarms and smart watches on Android. I discovered that unless you had a phone and watch of a matching brand, it seems alarms were either set on the watch or on the phone, and there was no way to control one from the other.
 
@@ -54,7 +54,7 @@ Now, for ANY alarm that I set, I can just toggle the `T minus 1min` option on th
 | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Both apps, matched pair**   | [`releases/tag/current`](https://github.com/snrkl-labs/AlarmRock/releases/tag/current) — always the latest compatible `.apk` + `.pbw` in one place |
 | **Phone app (auto-updating)** | [Obtainium](https://github.com/ImranR98/Obtainium): *Add App* → `https://github.com/snrkl-labs/AlarmRock`, filter releases by `^phone-v`           |
-| **Watch app**                 | Pebble app store *(listing pending)*, or the `.pbw` from any [`watch-v*` release](https://github.com/snrkl-labs/AlarmRock/releases)                |
+| **Watch app**                 | [Pebble app store](https://apps.repebble.com/07574105fbd2472e9055b82d), or the `.pbw` from any [`watch-v*` release](https://github.com/snrkl-labs/AlarmRock/releases)                |
 
 The phone and watch apps version independently. Install a **compatible pair** — see the matrix below.
 ## Compatibility
