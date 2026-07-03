@@ -1,0 +1,91 @@
+{
+  "name": "pebble-alarm",
+  "author": "snrkl-labs",
+  "version": "0.6.2",
+  "keywords": [
+    "pebble-app"
+  ],
+  "license": "GPL-3.0-or-later",
+  "pebble": {
+    "displayName": "Alarm Rock",
+    "description": "Manage all your alarms from your Pebble.\n\nSet alarms once in the Android companion app, then control them from your wrist \u2014 no phone needed at 6am.\n\nFeatures:\n\u2022 Pre-alert on your wrist 1 minute before your alarm sounds \u2014 a gentler signal before the phone rings\n\u2022 Snooze or dismiss straight from the watch (UP=snooze, DOWN=dismiss)\n\u2022 View and enable/disable any alarm from the watch alarm list\n\u2022 Custom labels and icons per alarm\n\u2022 Flexible repeat: once, weekly, fortnightly (this week / next week), monthly\n\nRequires the Alarm Rock Android companion app.\nWorks on de-Googled phones (no Play Services dependency).",
+    "uuid": "9e5a9b60-6f18-4710-9e2c-f59f3ed2f9ab",
+    "sdkVersion": "3",
+    "targetPlatforms": [
+      "aplite",
+      "basalt",
+      "chalk",
+      "diorite",
+      "emery",
+      "flint"
+    ],
+    "watchapp": {
+      "watchface": false
+    },
+    "messageKeys": [
+      "COMMAND",
+      "ALARM_INDEX",
+      "ALARM_HOUR",
+      "ALARM_MINUTE",
+      "ALARM_ENABLED",
+      "ALARM_COUNT",
+      "ALARM_REPEAT",
+      "ALARM_LABEL",
+      "ALARM_DAYS",
+      "ALARM_FREQ",
+      "ALARM_ICON",
+      "ALARM_PARITY",
+      "ALARM_WATCH_VIBE",
+      "ALARM_PHASE",
+      "ALARM_SNOOZE",
+      "ALARM_WATCH_SOUND",
+      "ALARM_WATCH_VIBE_PATTERN"
+    ],
+    "companionApp": {
+      "android": {
+        "apps": [
+          {
+            "package": "org.snrkl.pebblealarm"
+          }
+        ]
+      }
+    },
+    "resources": {
+      "media": [
+        {
+          "type": "png",
+          "name": "APP_ICON",
+          "file": "images/app_icon.png",
+          "menuIcon": true
+        },
+        {
+          "type": "font",
+          "name": "ALARM_ICONS_14",
+          "file": "fonts/alarm_icons_20.ttf"
+        },
+        {
+          "type": "font",
+          "name": "ALARM_ICONS_24",
+          "file": "fonts/alarm_icons_20.ttf",
+          "targetPlatforms": ["emery"]
+        },
+        {
+          "type": "font",
+          "name": "ALARM_ICONS_40",
+          "file": "fonts/alarm_icons_20.ttf",
+          "targetPlatforms": ["emery"]
+        },
+        {
+          "type": "png",
+          "name": "SCREENSHOT_ALARM_LIST",
+          "file": "images/screenshot_alarm_list.png"
+        },
+        {
+          "type": "png",
+          "name": "SCREENSHOT_PRE_ALERT",
+          "file": "images/screenshot_pre_alert.png"
+        }
+      ]
+    }
+  }
+}

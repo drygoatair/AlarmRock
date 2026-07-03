@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Android — Alarm List
+  Canvas: 412×916px (Pixel 8 Pro logical pixels)
+  Import into Affinity Designer or Penpot.
+  All groups and key shapes have descriptive id attributes.
+-->
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 412 916" width="412" height="916">
+
+  <!-- ══════════════════════════════════════════════
+       SCREEN CHROME
+  ══════════════════════════════════════════════ -->
+  <g id="screen-chrome">
+    <!-- Status bar (system) -->
+    <rect id="status-bar" x="0" y="0" width="412" height="28"
+          fill="#1565C0"/>
+
+    <!-- App toolbar -->
+    <rect id="toolbar" x="0" y="28" width="412" height="56"
+          fill="#1565C0"/>
+    <text id="toolbar-title" x="16" y="65"
+          font-family="sans-serif" font-size="20" font-weight="500"
+          fill="#FFFFFF">Pebble Alarm</text>
+    <circle id="toolbar-menu-icon" cx="388" cy="56" r="2" fill="#FFFFFF"/>
+    <circle cx="380" cy="56" r="2" fill="#FFFFFF"/>
+    <circle cx="372" cy="56" r="2" fill="#FFFFFF"/>
+
+    <!-- Navigation bar (system) -->
+    <rect id="nav-bar" x="0" y="884" width="412" height="32"
+          fill="#F5F5F5"/>
+    <rect id="nav-bar-home-pill" x="156" y="894" width="100" height="4"
+          rx="2" fill="#9E9E9E"/>
+  </g>
+
+  <!-- ══════════════════════════════════════════════
+       CONTENT AREA  (y=84 to y=884)
+  ══════════════════════════════════════════════ -->
+  <g id="content-area">
+    <rect id="content-background" x="0" y="84" width="412" height="800"
+          fill="#FAFAFA"/>
+
+    <!-- ─── ALARM CARD 1 — Weekday, enabled ──────────── -->
+    <g id="alarm-card-1" transform="translate(8, 92)">
+      <rect id="alarm-card-1-bg" x="0" y="0" width="396" height="72"
+            rx="8" fill="#FFFFFF"
+            filter="url(#card-shadow)"/>
+
+      <!-- Time display -->
+      <text id="alarm-card-1-time" x="16" y="44"
+            font-family="sans-serif-light" font-size="36" fill="#212121">06:31</text>
+
+      <!-- Label -->
+      <text id="alarm-card-1-label" x="140" y="28"
+            font-family="sans-serif" font-size="14" fill="#212121">Morning</text>
+
+      <!-- Repeat label -->
+      <text id="alarm-card-1-repeat" x="140" y="48"
+            font-family="sans-serif" font-size="12" fill="#757575">Mon–Fri</text>
+
+      <!-- Pre-alert badge -->
+      <g id="alarm-card-1-prealert-badge">
+        <rect x="140" y="54" width="52" height="14" rx="7" fill="#E3F2FD"/>
+        <text x="166" y="64" font-family="sans-serif" font-size="9"
+              text-anchor="middle" fill="#1565C0">+1 min</text>
+      </g>
+
+      <!-- Toggle switch (ON state) -->
+      <g id="alarm-card-1-toggle">
+        <rect id="alarm-card-1-toggle-track" x="340" y="26" width="44" height="24"
+              rx="12" fill="#1565C0"/>
+        <circle id="alarm-card-1-toggle-thumb" cx="372" cy="38" r="10" fill="#FFFFFF"/>
+      </g>
+    </g>
+
+    <!-- ─── ALARM CARD 2 — Weekend, enabled ──────────── -->
+    <g id="alarm-card-2" transform="translate(8, 172)">
+      <rect id="alarm-card-2-bg" x="0" y="0" width="396" height="72"
+            rx="8" fill="#FFFFFF"
+            filter="url(#card-shadow)"/>
+      <text id="alarm-card-2-time" x="16" y="44"
+            font-family="sans-serif-light" font-size="36" fill="#212121">08:01</text>
+      <text id="alarm-card-2-label" x="140" y="28"
+            font-family="sans-serif" font-size="14" fill="#212121">Weekend lie-in</text>
+      <text id="alarm-card-2-repeat" x="140" y="48"
+            font-family="sans-serif" font-size="12" fill="#757575">Sat–Sun</text>
+      <g id="alarm-card-2-toggle">
+        <rect id="alarm-card-2-toggle-track" x="340" y="26" width="44" height="24"
+              rx="12" fill="#1565C0"/>
+        <circle id="alarm-card-2-toggle-thumb" cx="372" cy="38" r="10" fill="#FFFFFF"/>
+      </g>
+    </g>
+
+    <!-- ─── ALARM CARD 3 — Daily, disabled ──────────── -->
+    <g id="alarm-card-3" transform="translate(8, 252)">
+      <rect id="alarm-card-3-bg" x="0" y="0" width="396" height="72"
+            rx="8" fill="#FFFFFF"
+            filter="url(#card-shadow)"/>
+      <text id="alarm-card-3-time" x="16" y="44"
+            font-family="sans-serif-light" font-size="36" fill="#9E9E9E">07:16</text>
+      <text id="alarm-card-3-label" x="140" y="28"
+            font-family="sans-serif" font-size="14" fill="#9E9E9E">Backup</text>
+      <text id="alarm-card-3-repeat" x="140" y="48"
+            font-family="sans-serif" font-size="12" fill="#BDBDBD">Every day</text>
+      <!-- Toggle switch (OFF state) -->
+      <g id="alarm-card-3-toggle">
+        <rect id="alarm-card-3-toggle-track" x="340" y="26" width="44" height="24"
+              rx="12" fill="#E0E0E0"/>
+        <circle id="alarm-card-3-toggle-thumb" cx="352" cy="38" r="10" fill="#FFFFFF"/>
+      </g>
+    </g>
+
+    <!-- ─── EMPTY STATE (hidden when alarms exist) ─── -->
+    <g id="empty-state" visibility="hidden">
+      <text id="empty-state-icon" x="206" y="450"
+            font-family="sans-serif" font-size="48" text-anchor="middle"
+            fill="#E0E0E0">⏰</text>
+      <text id="empty-state-title" x="206" y="490"
+            font-family="sans-serif" font-size="16" text-anchor="middle"
+            fill="#9E9E9E">No alarms yet</text>
+      <text id="empty-state-hint" x="206" y="510"
+            font-family="sans-serif" font-size="13" text-anchor="middle"
+            fill="#BDBDBD">Tap + to add one</text>
+    </g>
+  </g>
+
+  <!-- ══════════════════════════════════════════════
+       FAB
+  ══════════════════════════════════════════════ -->
+  <g id="fab-add-alarm">
+    <circle id="fab-circle" cx="380" cy="852" r="28" fill="#FF6F00"/>
+    <text id="fab-icon" x="380" y="860" font-family="sans-serif"
+          font-size="28" text-anchor="middle" fill="#FFFFFF">+</text>
+  </g>
+
+  <!-- ══════════════════════════════════════════════
+       ANNOTATIONS (design reference — remove for production)
+  ══════════════════════════════════════════════ -->
+  <g id="annotations" opacity="0.4">
+    <line x1="8" y1="84" x2="8" y2="884" stroke="#F44336" stroke-width="0.5" stroke-dasharray="4,4"/>
+    <line x1="404" y1="84" x2="404" y2="884" stroke="#F44336" stroke-width="0.5" stroke-dasharray="4,4"/>
+    <text x="16" y="100" font-family="monospace" font-size="9" fill="#F44336">margin: 8dp</text>
+    <text x="16" y="110" font-family="monospace" font-size="9" fill="#F44336">card h: 72dp, gap: 8dp</text>
+  </g>
+
+  <defs>
+    <filter id="card-shadow" x="-2%" y="-4%" width="104%" height="116%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#00000020"/>
+    </filter>
+  </defs>
+</svg>

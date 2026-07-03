@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Watch strap top -->
+    <path android:fillColor="#FF000000" android:pathData="M9,2H15V6H9Z"/>
+    <!-- Watch face circle -->
+    <path android:fillColor="#FF000000"
+        android:pathData="M12,6A6,6 0 0,0 6,12A6,6 0 0,0 12,18A6,6 0 0,0 18,12A6,6 0 0,0 12,6ZM12,16A4,4 0 0,1 8,12A4,4 0 0,1 12,8A4,4 0 0,1 16,12A4,4 0 0,1 12,16Z"/>
+    <!-- Clock hands -->
+    <path android:fillColor="#FF000000"
+        android:pathData="M12.5,9V12.25L15,13.75L14.25,15L11,13V9H12.5Z"/>
+    <!-- Watch strap bottom -->
+    <path android:fillColor="#FF000000" android:pathData="M9,18H15V22H9Z"/>
+    <!-- Vibration marks -->
+    <path android:fillColor="#FF000000" android:pathData="M4.5,9.5Q3,10.5 3,12Q3,13.5 4.5,14.5L5.5,13.2Q4.5,12.6 4.5,12Q4.5,11.4 5.5,10.8Z"/>
+    <path android:fillColor="#FF000000" android:pathData="M19.5,9.5Q21,10.5 21,12Q21,13.5 19.5,14.5L18.5,13.2Q19.5,12.6 19.5,12Q19.5,11.4 18.5,10.8Z"/>
+</vector>

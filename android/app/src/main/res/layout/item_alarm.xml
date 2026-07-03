@@ -1,0 +1,423 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/card_alarm"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="8dp"
+    android:layout_marginVertical="4dp"
+    app:cardCornerRadius="12dp"
+    app:cardElevation="2dp"
+    app:strokeWidth="0dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="14dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="10dp">
+
+        <!-- ── Header row: label (tappable) + chevron ── -->
+        <LinearLayout
+            android:id="@+id/row_header"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:minHeight="36dp">
+
+            <TextView
+                android:id="@+id/text_icon_header"
+                android:layout_width="32dp"
+                android:layout_height="wrap_content"
+                android:textSize="20sp"
+                android:gravity="center"
+                android:paddingVertical="4dp"
+                android:paddingEnd="4dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true"
+                android:contentDescription="Change icon"/>
+
+            <TextView
+                android:id="@+id/text_label"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textSize="18sp"
+                android:textColor="#555555"
+                android:hint="Tap to set label"
+                android:textColorHint="?attr/colorOnSurfaceVariant"
+                android:paddingVertical="4dp"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"/>
+
+            <ImageView
+                android:id="@+id/img_chevron"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:src="@drawable/ic_chevron_down"
+                android:padding="2dp"
+                android:contentDescription="Expand"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true"/>
+
+        </LinearLayout>
+
+        <!-- ── Time + enable toggle ── -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginTop="2dp">
+
+            <TextView
+                android:id="@+id/text_time"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textSize="44sp"
+                android:fontFamily="sans-serif-light"
+                android:textColor="#2D2D2D"
+                android:paddingVertical="4dp"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"/>
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switch_enabled"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"/>
+
+        </LinearLayout>
+
+        <!-- ── Day circles (each wrapped in a vertical column for fortnightly dot) ── -->
+        <LinearLayout
+            android:id="@+id/row_days"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="2dp">
+
+            <LinearLayout android:layout_width="34dp" android:layout_height="wrap_content"
+                android:layout_marginHorizontal="3dp" android:orientation="vertical">
+                <TextView android:id="@+id/day_mon" style="@style/DayCircle"
+                    android:layout_marginHorizontal="0dp" android:text="M"/>
+                <View android:id="@+id/dot_mon" android:layout_width="4dp" android:layout_height="4dp"
+                    android:layout_marginTop="2dp" android:layout_gravity="start"
+                    android:background="@drawable/dot_circle" android:visibility="gone"/>
+            </LinearLayout>
+
+            <LinearLayout android:layout_width="34dp" android:layout_height="wrap_content"
+                android:layout_marginHorizontal="3dp" android:orientation="vertical">
+                <TextView android:id="@+id/day_tue" style="@style/DayCircle"
+                    android:layout_marginHorizontal="0dp" android:text="T"/>
+                <View android:id="@+id/dot_tue" android:layout_width="4dp" android:layout_height="4dp"
+                    android:layout_marginTop="2dp" android:layout_gravity="start"
+                    android:background="@drawable/dot_circle" android:visibility="gone"/>
+            </LinearLayout>
+
+            <LinearLayout android:layout_width="34dp" android:layout_height="wrap_content"
+                android:layout_marginHorizontal="3dp" android:orientation="vertical">
+                <TextView android:id="@+id/day_wed" style="@style/DayCircle"
+                    android:layout_marginHorizontal="0dp" android:text="W"/>
+                <View android:id="@+id/dot_wed" android:layout_width="4dp" android:layout_height="4dp"
+                    android:layout_marginTop="2dp" android:layout_gravity="start"
+                    android:background="@drawable/dot_circle" android:visibility="gone"/>
+            </LinearLayout>
+
+            <LinearLayout android:layout_width="34dp" android:layout_height="wrap_content"
+                android:layout_marginHorizontal="3dp" android:orientation="vertical">
+                <TextView android:id="@+id/day_thu" style="@style/DayCircle"
+                    android:layout_marginHorizontal="0dp" android:text="T"/>
+                <View android:id="@+id/dot_thu" android:layout_width="4dp" android:layout_height="4dp"
+                    android:layout_marginTop="2dp" android:layout_gravity="start"
+                    android:background="@drawable/dot_circle" android:visibility="gone"/>
+            </LinearLayout>
+
+            <LinearLayout android:layout_width="34dp" android:layout_height="wrap_content"
+                android:layout_marginHorizontal="3dp" android:orientation="vertical">
+                <TextView android:id="@+id/day_fri" style="@style/DayCircle"
+                    android:layout_marginHorizontal="0dp" android:text="F"/>
+                <View android:id="@+id/dot_fri" android:layout_width="4dp" android:layout_height="4dp"
+                    android:layout_marginTop="2dp" android:layout_gravity="start"
+                    android:background="@drawable/dot_circle" android:visibility="gone"/>
+            </LinearLayout>
+
+            <LinearLayout android:layout_width="34dp" android:layout_height="wrap_content"
+                android:layout_marginHorizontal="3dp" android:orientation="vertical">
+                <TextView android:id="@+id/day_sat" style="@style/DayCircle"
+                    android:layout_marginHorizontal="0dp" android:text="S"/>
+                <View android:id="@+id/dot_sat" android:layout_width="4dp" android:layout_height="4dp"
+                    android:layout_marginTop="2dp" android:layout_gravity="start"
+                    android:background="@drawable/dot_circle" android:visibility="gone"/>
+            </LinearLayout>
+
+            <LinearLayout android:layout_width="34dp" android:layout_height="wrap_content"
+                android:layout_marginHorizontal="3dp" android:orientation="vertical">
+                <TextView android:id="@+id/day_sun" style="@style/DayCircle"
+                    android:layout_marginHorizontal="0dp" android:text="S"/>
+                <View android:id="@+id/dot_sun" android:layout_width="4dp" android:layout_height="4dp"
+                    android:layout_marginTop="2dp" android:layout_gravity="start"
+                    android:background="@drawable/dot_circle" android:visibility="gone"/>
+            </LinearLayout>
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1"/>
+
+            <ImageButton
+                android:id="@+id/btn_repeat"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:src="@drawable/ic_repeat"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Toggle repeat"
+                android:scaleType="fitCenter"
+                android:padding="2dp"/>
+
+        </LinearLayout>
+
+        <!-- ── Next fire time (always visible) ── -->
+        <TextView
+            android:id="@+id/text_next_fire"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="6dp"
+            android:textSize="11sp"
+            android:textColor="#888888"
+            android:paddingStart="4dp"/>
+
+        <!-- ── Expanded section (GONE by default) ── -->
+        <LinearLayout
+            android:id="@+id/section_expanded"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="4dp"
+                android:background="#E0E0E0"/>
+
+            <!-- Sound: [icon][switch][ringtone name fills rest] -->
+            <LinearLayout style="@style/ExpandedRow">
+
+                <ImageView
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:src="@drawable/ic_sound"
+                    android:tint="?attr/colorOnSurfaceVariant"
+                    android:contentDescription="Sound"/>
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switch_sound"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"/>
+
+                <TextView
+                    android:id="@+id/text_ringtone"
+                    style="@style/DropdownValue"
+                    android:layout_marginStart="4dp"
+                    android:textAlignment="textEnd"
+                    android:ellipsize="marquee"
+                    android:singleLine="true"
+                    android:marqueeRepeatLimit="marquee_forever"
+                    android:scrollHorizontally="true"/>
+
+            </LinearLayout>
+
+            <!-- Phone vibrate: [icon][switch][pattern fills rest] -->
+            <LinearLayout style="@style/ExpandedRow">
+
+                <ImageView
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:src="@drawable/ic_vibrate_phone"
+                    android:tint="?attr/colorOnSurfaceVariant"
+                    android:contentDescription="Phone vibrate"/>
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switch_phone_vibrate"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"/>
+
+                <TextView
+                    android:id="@+id/text_phone_pattern"
+                    style="@style/DropdownValue"
+                    android:layout_marginStart="4dp"
+                    android:textAlignment="textEnd"/>
+
+            </LinearLayout>
+
+            <!-- Watch vibrate: [icon][switch][pattern fills rest] -->
+            <LinearLayout style="@style/ExpandedRow">
+
+                <ImageView
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:src="@drawable/ic_vibrate_watch"
+                    android:tint="?attr/colorOnSurfaceVariant"
+                    android:contentDescription="Watch vibrate"/>
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switch_watch_vibrate"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"/>
+
+                <TextView
+                    android:id="@+id/text_watch_pattern"
+                    style="@style/DropdownValue"
+                    android:layout_marginStart="4dp"
+                    android:textAlignment="textEnd"/>
+
+            </LinearLayout>
+
+            <!-- Watch sound: [icon][switch][label fills] -->
+            <LinearLayout style="@style/ExpandedRow">
+
+                <ImageView
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:src="@drawable/ic_sound"
+                    android:tint="?attr/colorOnSurfaceVariant"
+                    android:contentDescription="Watch sound"/>
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switch_watch_sound"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"/>
+
+                <TextView
+                    android:id="@+id/text_watch_sound_label"
+                    style="@style/DropdownValue"
+                    android:layout_marginStart="4dp"
+                    android:textAlignment="textEnd"
+                    android:text="Watch beep"/>
+
+            </LinearLayout>
+
+            <!-- Icon: [emoji preview][label fills][current icon name tappable] -->
+            <LinearLayout style="@style/ExpandedRow">
+
+                <TextView
+                    android:id="@+id/text_icon_preview"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:textSize="20sp"
+                    android:gravity="center"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Icon"
+                    android:textSize="14sp"
+                    android:textColor="#555555"/>
+
+                <TextView
+                    android:id="@+id/text_icon_name"
+                    style="@style/DropdownValue"
+                    android:textAlignment="textEnd"/>
+
+            </LinearLayout>
+
+            <!-- Repeat frequency: [label fills][value tappable] -->
+            <LinearLayout style="@style/ExpandedRow">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Repeat"
+                    android:textSize="14sp"
+                    android:textColor="#555555"/>
+
+                <TextView
+                    android:id="@+id/text_repeat_frequency"
+                    style="@style/DropdownValue"
+                    android:textAlignment="textEnd"/>
+
+            </LinearLayout>
+
+            <!-- Snooze: [icon][label][value tappable] -->
+            <LinearLayout style="@style/ExpandedRow">
+
+                <ImageView
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:src="@drawable/ic_snooze"
+                    android:tint="?attr/colorOnSurfaceVariant"
+                    android:contentDescription="Snooze"
+                    android:layout_marginEnd="8dp"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Snooze"
+                    android:textSize="14sp"
+                    android:textColor="#555555"/>
+
+                <TextView
+                    android:id="@+id/text_snooze_duration"
+                    style="@style/DropdownValue"
+                    android:textAlignment="textEnd"/>
+
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="8dp"
+                android:background="#E0E0E0"/>
+
+            <!-- Delete + Duplicate buttons -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_delete"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="8dp"
+                    android:text="Delete"
+                    android:textColor="#D32F2F"
+                    app:strokeColor="#D32F2F"/>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_duplicate"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Duplicate"
+                    android:textColor="?attr/colorPrimary"
+                    app:strokeColor="?attr/colorPrimary"/>
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+</com.google.android.material.card.MaterialCardView>

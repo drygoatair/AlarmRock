@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Alarm Rock</string>
+    <string name="add_alarm">Add alarm</string>
+    <!-- Legacy strings referenced by dialog_alarm_edit.xml (kept for resource linking) -->
+    <string name="alarm_label_hint">Label (optional)</string>
+    <string name="repeat">Repeat</string>
+    <string name="alert_mode">Alert mode</string>
+    <string name="pre_alert_label">Watch vibrate 1 min early</string>
+</resources>

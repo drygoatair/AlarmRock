@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Android — Alarm Edit / Create Dialog
+  Canvas: 412×916px (Pixel 8 Pro logical pixels)
+  Shown as a full-screen modal over the list screen.
+  Import into Affinity Designer or Penpot.
+-->
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 412 916" width="412" height="916">
+
+  <!-- ══════════════════════════════════════════════
+       BACKGROUND (dimmed list screen behind dialog)
+  ══════════════════════════════════════════════ -->
+  <g id="background-scrim">
+    <rect id="scrim-overlay" x="0" y="0" width="412" height="916"
+          fill="#000000" opacity="0.5"/>
+  </g>
+
+  <!-- ══════════════════════════════════════════════
+       DIALOG CARD
+  ══════════════════════════════════════════════ -->
+  <g id="dialog-card">
+    <rect id="dialog-bg" x="16" y="160" width="380" height="600"
+          rx="12" fill="#FFFFFF"/>
+
+    <!-- Dialog title -->
+    <text id="dialog-title" x="32" y="196"
+          font-family="sans-serif-medium" font-size="18" fill="#212121">New alarm</text>
+
+    <!-- ─── TIME PICKER BUTTON ──────────────────── -->
+    <g id="time-picker-section" transform="translate(32, 210)">
+      <rect id="time-button-bg" x="0" y="0" width="348" height="72"
+            rx="8" fill="#E3F2FD" stroke="#1565C0" stroke-width="1.5"/>
+      <text id="time-button-value" x="174" y="50"
+            font-family="sans-serif-light" font-size="44" text-anchor="middle"
+            fill="#1565C0">06:31</text>
+      <text id="time-button-hint" x="174" y="68"
+            font-family="sans-serif" font-size="10" text-anchor="middle"
+            fill="#1565C0" opacity="0.7">Tap to change</text>
+    </g>
+
+    <!-- ─── SMART OFFSET NOTE ───────────────────── -->
+    <g id="smart-offset-note" transform="translate(32, 294)">
+      <rect id="smart-offset-bg" x="0" y="0" width="348" height="28"
+            rx="4" fill="#FFF8E1"/>
+      <text id="smart-offset-text" x="12" y="18"
+            font-family="sans-serif" font-size="11" fill="#F57F17">
+        Quarter-hour nudged +1 min to avoid calendar clash
+      </text>
+    </g>
+
+    <!-- ─── LABEL FIELD ────────────────────────── -->
+    <g id="label-field-section" transform="translate(32, 338)">
+      <text id="label-field-label" x="0" y="12"
+            font-family="sans-serif" font-size="11" fill="#757575">LABEL (OPTIONAL)</text>
+      <rect id="label-field-bg" x="0" y="18" width="348" height="44"
+            rx="4" fill="#FAFAFA" stroke="#E0E0E0" stroke-width="1"/>
+      <text id="label-field-placeholder" x="12" y="45"
+            font-family="sans-serif" font-size="15" fill="#BDBDBD">e.g. Morning, Weekend</text>
+      <!-- Cursor blink placeholder -->
+      <line id="label-field-cursor" x1="12" y1="28" x2="12" y2="52"
+            stroke="#1565C0" stroke-width="1.5"/>
+    </g>
+
+    <!-- ─── REPEAT SPINNER ─────────────────────── -->
+    <g id="repeat-spinner-section" transform="translate(32, 416)">
+      <text id="repeat-spinner-label" x="0" y="12"
+            font-family="sans-serif" font-size="11" fill="#757575">REPEAT</text>
+      <rect id="repeat-spinner-bg" x="0" y="18" width="348" height="44"
+            rx="4" fill="#FAFAFA" stroke="#E0E0E0" stroke-width="1"/>
+      <text id="repeat-spinner-value" x="12" y="45"
+            font-family="sans-serif" font-size="15" fill="#212121">Mon–Fri (Weekday)</text>
+      <!-- Dropdown arrow -->
+      <polygon id="repeat-spinner-arrow"
+               points="332,32 348,32 340,44" fill="#757575"/>
+    </g>
+
+    <!-- ─── ALERT MODE SPINNER ─────────────────── -->
+    <g id="alert-mode-section" transform="translate(32, 494)">
+      <text id="alert-mode-label" x="0" y="12"
+            font-family="sans-serif" font-size="11" fill="#757575">ALERT MODE</text>
+      <rect id="alert-mode-bg" x="0" y="18" width="348" height="44"
+            rx="4" fill="#FAFAFA" stroke="#E0E0E0" stroke-width="1"/>
+      <text id="alert-mode-value" x="12" y="45"
+            font-family="sans-serif" font-size="15" fill="#212121">Sound + vibrate</text>
+      <polygon id="alert-mode-arrow"
+               points="332,32 348,32 340,44" fill="#757575"/>
+    </g>
+
+    <!-- ─── PRE-ALERT TOGGLE ROW ───────────────── -->
+    <g id="pre-alert-row" transform="translate(32, 572)">
+      <text id="pre-alert-row-label" x="0" y="20"
+            font-family="sans-serif" font-size="15" fill="#212121">Watch vibrate 1 min early</text>
+      <text id="pre-alert-row-sublabel" x="0" y="38"
+            font-family="sans-serif" font-size="12" fill="#757575">Pebble pre-alert vibration</text>
+
+      <!-- Toggle switch (ON) -->
+      <g id="pre-alert-toggle">
+        <rect id="pre-alert-toggle-track" x="296" y="8" width="44" height="24"
+              rx="12" fill="#1565C0"/>
+        <circle id="pre-alert-toggle-thumb" cx="328" cy="20" r="10" fill="#FFFFFF"/>
+      </g>
+    </g>
+
+    <!-- ─── DIALOG ACTIONS ─────────────────────── -->
+    <g id="dialog-actions" transform="translate(32, 700)">
+      <!-- Cancel button -->
+      <g id="action-cancel">
+        <rect id="action-cancel-bg" x="0" y="0" width="156" height="44"
+              rx="4" fill="none" stroke="#1565C0" stroke-width="1.5"/>
+        <text id="action-cancel-label" x="78" y="27"
+              font-family="sans-serif-medium" font-size="14" text-anchor="middle"
+              fill="#1565C0">Cancel</text>
+      </g>
+      <!-- Save button -->
+      <g id="action-save">
+        <rect id="action-save-bg" x="176" y="0" width="156" height="44"
+              rx="4" fill="#1565C0"/>
+        <text id="action-save-label" x="254" y="27"
+              font-family="sans-serif-medium" font-size="14" text-anchor="middle"
+              fill="#FFFFFF">Save</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- ══════════════════════════════════════════════
+       ANNOTATIONS
+  ══════════════════════════════════════════════ -->
+  <g id="annotations" opacity="0.4">
+    <text x="24" y="158" font-family="monospace" font-size="9" fill="#F44336">dialog: 380×600, margin 16dp, radius 12dp</text>
+    <text x="24" y="770" font-family="monospace" font-size="9" fill="#F44336">action buttons: 156×44dp, gap 20dp</text>
+  </g>
+</svg>

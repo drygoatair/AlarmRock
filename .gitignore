@@ -1,0 +1,33 @@
+# --- local dev environment (logs, secrets, signing) ---
+logs/
+*_secrets*
+*.env
+!*.env.template
+_secrets.env.template
+keystore/
+resume_instructions.txt
+*.log
+
+# --- internal-only (never published) ---
+CLAUDE.md
+
+# --- third-party / scratch assets (not part of this repo) ---
+assets/icons/uicons-solid-straight/
+assets/layouts/MockUps/
+
+# Android
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.apk
+
+# Pebble
+pebble/build/
+pebble/.pebble-linked-sdk
+pebble/.vscode/
+pebble/.lock-waf_linux_build
+
+# IDE
+.idea/
+*.iml

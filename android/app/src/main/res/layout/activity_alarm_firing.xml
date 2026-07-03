@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="?attr/colorPrimaryContainer">
+
+    <!-- Clock time fills most of the screen -->
+    <TextView
+        android:id="@+id/text_firing_time"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:textSize="100sp"
+        android:fontFamily="sans-serif-light"
+        android:textColor="?attr/colorOnPrimaryContainer"/>
+
+    <!-- Present time + red delta from the set time (grows as the alarm is snoozed,
+         so a repeatedly-snoozed alarm doesn't read as the original set time). -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:layout_marginBottom="24dp">
+
+        <TextView
+            android:id="@+id/text_firing_now"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="28sp"
+            android:textColor="?attr/colorOnPrimaryContainer"/>
+
+        <TextView
+            android:id="@+id/text_firing_delta"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:textSize="28sp"
+            android:textStyle="bold"
+            android:visibility="gone"
+            android:textColor="#FF1744"/>
+
+    </LinearLayout>
+
+    <!-- Alarm label — marquees horizontally if text overflows -->
+    <TextView
+        android:id="@+id/text_firing_label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="32dp"
+        android:layout_marginEnd="32dp"
+        android:layout_marginBottom="40dp"
+        android:textSize="36sp"
+        android:textColor="?attr/colorOnPrimaryContainer"
+        android:gravity="center_horizontal"
+        android:singleLine="true"
+        android:ellipsize="marquee"
+        android:marqueeRepeatLimit="marquee_forever"
+        android:focusable="true"
+        android:focusableInTouchMode="true"/>
+
+    <!-- Swipe-to-action pill -->
+    <FrameLayout
+        android:id="@+id/swipe_pill"
+        android:layout_width="match_parent"
+        android:layout_height="72dp"
+        android:layout_marginStart="24dp"
+        android:layout_marginEnd="24dp"
+        android:layout_marginBottom="48dp"
+        android:background="@drawable/bg_swipe_pill"
+        android:backgroundTint="?attr/colorSurfaceContainerHighest">
+
+        <!-- Snooze hint — always visible on left -->
+        <TextView
+            android:id="@+id/text_swipe_snooze"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical|start"
+            android:layout_marginStart="24dp"
+            android:text="Snooze"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:textColor="#4CAF50"/>
+
+        <!-- Dismiss hint — always visible on right -->
+        <TextView
+            android:id="@+id/text_swipe_dismiss"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical|end"
+            android:layout_marginEnd="24dp"
+            android:text="Dismiss"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:textColor="?attr/colorError"/>
+
+        <!-- Draggable thumb -->
+        <ImageView
+            android:id="@+id/view_swipe_thumb"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_thumb_circle"
+            android:backgroundTint="?attr/colorPrimary"
+            android:src="@drawable/ic_alarm"
+            app:tint="?attr/colorOnPrimary"
+            android:padding="14dp"
+            android:contentDescription="Drag left to snooze, right to dismiss"/>
+
+    </FrameLayout>
+
+</LinearLayout>

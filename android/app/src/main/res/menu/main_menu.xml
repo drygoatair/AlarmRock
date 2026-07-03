@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/action_launch_watch"
+        android:title="Open watch app"
+        android:icon="@drawable/ic_watch"
+        app:showAsAction="ifRoom"/>
+    <item
+        android:id="@+id/action_sync"
+        android:title="Sync to watch"
+        android:icon="@drawable/ic_repeat"
+        app:showAsAction="ifRoom"/>
+</menu>

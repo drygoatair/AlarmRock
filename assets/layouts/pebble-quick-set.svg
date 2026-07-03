@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Pebble — Quick Set (future feature / post-MVP)
+  Canvas: 144×168px (Pebble 2 Duo / Asterix)
+  Concept: bedtime quick-enable panel. Not yet implemented in C.
+  UP/DOWN adjust hour or minute. SELECT confirms / cycles field.
+  Import into Affinity Designer or Penpot.
+-->
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 144 168" width="144" height="168">
+
+  <!-- ══════════════════════════════════════════════
+       SCREEN BACKGROUND
+  ══════════════════════════════════════════════ -->
+  <rect id="screen-bg" x="0" y="0" width="144" height="168" fill="#FFFFFF"/>
+
+  <!-- ══════════════════════════════════════════════
+       HEADER BAR
+  ══════════════════════════════════════════════ -->
+  <g id="header-bar">
+    <rect id="header-bg" x="0" y="0" width="144" height="24" fill="#000000"/>
+    <text id="header-title" x="72" y="17"
+          font-family="sans-serif" font-size="13" font-weight="bold"
+          text-anchor="middle" fill="#FFFFFF">QUICK SET</text>
+  </g>
+
+  <!-- ══════════════════════════════════════════════
+       TIME DISPLAY
+  ══════════════════════════════════════════════ -->
+  <g id="time-display" transform="translate(0, 24)">
+    <!-- Hour field (active / selected) -->
+    <g id="hour-field">
+      <rect id="hour-field-bg" x="8" y="28" width="56" height="52"
+            rx="4" fill="#000000"/>
+      <text id="hour-value" x="36" y="65"
+            font-family="monospace" font-size="40" font-weight="bold"
+            text-anchor="middle" fill="#FFFFFF">06</text>
+      <!-- UP arrow indicator -->
+      <polygon id="hour-up-arrow" points="36,20 28,30 44,30" fill="#000000"/>
+      <!-- DOWN arrow indicator -->
+      <polygon id="hour-down-arrow" points="36,88 28,78 44,78" fill="#000000"/>
+    </g>
+
+    <!-- Colon separator -->
+    <text id="time-colon" x="72" y="65"
+          font-family="monospace" font-size="40" font-weight="bold"
+          text-anchor="middle" fill="#000000">:</text>
+
+    <!-- Minute field (inactive) -->
+    <g id="minute-field">
+      <rect id="minute-field-bg" x="80" y="28" width="56" height="52"
+            rx="4" fill="#E0E0E0"/>
+      <text id="minute-value" x="108" y="65"
+            font-family="monospace" font-size="40" font-weight="bold"
+            text-anchor="middle" fill="#777777">31</text>
+    </g>
+  </g>
+
+  <!-- ══════════════════════════════════════════════
+       SMART OFFSET INDICATOR
+  ══════════════════════════════════════════════ -->
+  <g id="smart-offset-indicator" transform="translate(0, 124)">
+    <rect id="smart-offset-bg" x="8" y="0" width="128" height="16"
+          rx="3" fill="#F5F5F5" stroke="#E0E0E0" stroke-width="0.5"/>
+    <text id="smart-offset-text" x="72" y="11"
+          font-family="sans-serif" font-size="9" text-anchor="middle"
+          fill="#777777">offset applied: :31 → :31</text>
+  </g>
+
+  <!-- ══════════════════════════════════════════════
+       REPEAT MODE ROW
+  ══════════════════════════════════════════════ -->
+  <g id="repeat-mode-row" transform="translate(0, 144)">
+    <rect id="repeat-bg" x="8" y="0" width="128" height="16"
+          rx="3" fill="#F0F0F0"/>
+    <text id="repeat-value" x="72" y="11"
+          font-family="sans-serif" font-size="10" text-anchor="middle"
+          fill="#333333">Mon–Fri</text>
+    <!-- Left arrow (cycle repeat mode) -->
+    <polygon id="repeat-left-arrow" points="14,8 20,4 20,12" fill="#777777"/>
+    <!-- Right arrow -->
+    <polygon id="repeat-right-arrow" points="130,8 124,4 124,12" fill="#777777"/>
+  </g>
+
+  <!-- ══════════════════════════════════════════════
+       CONFIRM BUTTON AREA
+  ══════════════════════════════════════════════ -->
+  <g id="confirm-area" transform="translate(0, 164)">
+    <!-- SELECT button confirm hint -->
+    <line id="confirm-divider" x1="0" y1="0" x2="144" y2="0"
+          stroke="#E0E0E0" stroke-width="0.5"/>
+    <text id="confirm-hint" x="72" y="-2"
+          font-family="sans-serif" font-size="8" text-anchor="middle"
+          fill="#999999">SELECT to confirm</text>
+  </g>
+
+  <!-- ══════════════════════════════════════════════
+       BUTTON LABELS (annotation only)
+  ══════════════════════════════════════════════ -->
+  <g id="button-labels" opacity="0.5">
+    <rect x="0" y="0" width="2" height="12" fill="#888888"/>
+    <text x="3" y="10" font-family="monospace" font-size="7" fill="#888888">UP</text>
+    <rect x="0" y="78" width="2" height="12" fill="#888888"/>
+    <text x="3" y="88" font-family="monospace" font-size="7" fill="#888888">SEL</text>
+    <rect x="0" y="156" width="2" height="12" fill="#888888"/>
+    <text x="3" y="166" font-family="monospace" font-size="7" fill="#888888">DN</text>
+  </g>
+
+  <!-- ══════════════════════════════════════════════
+       ANNOTATIONS
+  ══════════════════════════════════════════════ -->
+  <g id="annotations" opacity="0.3">
+    <text x="2" y="176" font-family="monospace" font-size="7" fill="#F44336">post-MVP screen</text>
+    <line x1="0" y1="24" x2="144" y2="24" stroke="#F44336" stroke-width="0.5" stroke-dasharray="2,2"/>
+  </g>
+</svg>

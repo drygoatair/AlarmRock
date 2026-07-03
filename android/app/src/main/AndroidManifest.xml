@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Requested at runtime so the user can exempt the app from battery optimisation,
+         keeping alarm + foreground-service delivery reliable on aggressive OEM/GrapheneOS killers. -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
+    <application
+        android:name=".App"
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.PebbleAlarm">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Fullscreen alarm screen — shown over lock screen when alarm fires -->
+        <activity
+            android:name=".alarm.AlarmFiringActivity"
+            android:exported="false"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:launchMode="singleTop"
+            android:excludeFromRecents="true"/>
+
+        <!-- Pebble message receiver -->
+        <service android:name=".pebble.PebbleListenerService" android:exported="true">
+            <intent-filter>
+                <action android:name="io.rebble.pebblekit2.RECEIVE_DATA_FROM_WATCH"/>
+            </intent-filter>
+        </service>
+
+        <!-- Alarm fires: sounds the alarm, shows notification -->
+        <receiver
+            android:name=".alarm.AlarmReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="org.snrkl.pebblealarm.ACTION_ALARM_FIRE" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Pre-alert fires: starts PreAlertService to trigger watch vibration -->
+        <receiver
+            android:name=".alarm.PreAlertReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="org.snrkl.pebblealarm.ACTION_PRE_ALERT" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Sends CMD_PRE_ALERT to watch via AppMessage (Service context needed for PK2 bind) -->
+        <service
+            android:name=".alarm.PreAlertService"
+            android:exported="false" />
+
+        <!-- Alarm sound/notification/vibration service -->
+        <service
+            android:name=".alarm.AlarmService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
+    </application>
+</manifest>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Material3 theme — supports Material You dynamic colour on Android 12+ -->
+    <style name="Theme.PebbleAlarm" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Fallback colours used on Android < 12 (no dynamic colour) -->
+        <item name="colorPrimary">#6C5CE7</item>
+        <item name="colorPrimaryVariant">#4834D4</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="colorSecondary">#A29BFE</item>
+        <item name="colorOnSecondary">@android:color/white</item>
+    </style>
+
+    <!-- Day-of-week circle buttons: fixed square so shape drawable makes a true circle -->
+    <style name="DayCircle">
+        <item name="android:layout_width">34dp</item>
+        <item name="android:layout_height">34dp</item>
+        <item name="android:layout_marginHorizontal">3dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:background">@drawable/day_circle_unselected</item>
+        <item name="android:textColor">#AAAAAA</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <style name="ExpandedRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingVertical">5dp</item>
+    </style>
+
+    <style name="DropdownValue">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">?attr/colorPrimary</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:paddingHorizontal">6dp</item>
+        <item name="android:paddingVertical">6dp</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:maxLines">1</item>
+    </style>
+</resources>
