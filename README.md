@@ -1,6 +1,7 @@
 **Note:** Built 100% with AI. I used AI to build this for me, and people have since asked me to share it, so here it is....
 # Alarm Rock for pebble watches.
 Pebble App Link: (https://apps.repebble.com/07574105fbd2472e9055b82d)
+
 I was tired of not having a seamless integration between alarms and smart watches on Android. I discovered that unless you had a phone and watch of a matching brand, it seems alarms were either set on the watch or on the phone, and there was no way to control one from the other.
 
 I got tired of  this, so I built me a better way: Pebble's openness means I can now set and manage my alarms on the Android app published here, and then control them at ringing time either on either my pebble watch, or on my phone.
