@@ -53,7 +53,7 @@ Now, for ANY alarm that I set, I can just toggle the `T minus 1min` option on th
 | What                          | Where                                                                                                                                              |
 | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Both apps, matched pair**   | [`releases/tag/current`](https://github.com/snrkl-labs/AlarmRock/releases/tag/current) — always the latest compatible `.apk` + `.pbw` in one place |
-| **Phone app (auto-updating)** | [Obtainium](https://github.com/ImranR98/Obtainium): *Add App* → `https://github.com/snrkl-labs/AlarmRock`, filter releases by `^phone-v`           |
+| **Phone app (auto-updating)** | [Obtainium](https://github.com/ImranR98/Obtainium): *Add App* → `https://github.com/snrkl-labs/AlarmRock`, then set *Filter Release Titles by Regular Expression* to `^Phone`           |
 | **Watch app**                 | [Pebble app store](https://apps.repebble.com/07574105fbd2472e9055b82d), or the `.pbw` from any [`watch-v*` release](https://github.com/snrkl-labs/AlarmRock/releases)                |
 
 The phone and watch apps version independently. Install a **compatible pair** — see the matrix below.
