@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Alarm card + editor text — light mode (dark text on light surfaces).
+         Overridden in values-night/colors.xml for dark mode. -->
+    <color name="alarm_label">#555555</color>
+    <color name="alarm_time">#2D2D2D</color>
+    <color name="alarm_next">#888888</color>
+
+    <!-- Expanded editor + edit dialog -->
+    <color name="editor_primary">#212121</color>   <!-- primary text (e.g. Pre-alert)     -->
+    <color name="editor_value">#555555</color>     <!-- editor values (icon name, repeat) -->
+    <color name="editor_heading">#757575</color>   <!-- section headings / helper text    -->
+</resources>

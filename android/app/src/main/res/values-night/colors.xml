@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Alarm card + editor text — dark mode (light text on dark surfaces). -->
+    <color name="alarm_label">#FFFFFF</color>
+    <color name="alarm_time">#FFFFFF</color>
+    <color name="alarm_next">#BBBBBB</color>
+
+    <!-- Expanded editor + edit dialog -->
+    <color name="editor_primary">#FFFFFF</color>
+    <color name="editor_value">#EEEEEE</color>
+    <color name="editor_heading">#BBBBBB</color>
+</resources>

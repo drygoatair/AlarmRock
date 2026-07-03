@@ -159,6 +159,11 @@ class MainActivity : AppCompatActivity() {
         menuInflater.inflate(R.menu.main_menu, menu)
         syncMenuItem = menu.findItem(R.id.action_sync)
         launchWatchMenuItem = menu.findItem(R.id.action_launch_watch)
+        // The toolbar background is colorPrimary; Material3 tints the overflow (kebab) icon
+        // for a surface background, so it renders as low-contrast grey and vanishes. Force
+        // white to match the title and the (explicitly tinted) action icons.
+        binding.toolbar.overflowIcon?.setTint(Color.WHITE)
+        launchWatchMenuItem?.icon?.setTint(Color.WHITE)
         updateSyncIcon(viewModel.unsyncedChanges.value)
         return true
     }

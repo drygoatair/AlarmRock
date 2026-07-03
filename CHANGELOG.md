@@ -6,6 +6,11 @@ Only publicly shipped versions are listed here.
 
 ## Phone (Android)
 
+### v0.1.93
+- Dark mode: the alarm name, time, "next fire" line, expanded editor, and edit dialog
+  are now legible (they were dark-on-dark). Light mode is unchanged.
+- The overflow (⋮) menu is now visible on the app bar (was a low-contrast grey).
+
 ### v0.1.92
 - Export and import your alarms to a file (overflow menu → *Export / Import alarms*).
   Back up your alarm list, or restore it after reinstalling.

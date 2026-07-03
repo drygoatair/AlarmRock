@@ -65,7 +65,7 @@ message protocol changes. Within a row, either app can be updated freely.
 
 | Phone (Android)     | Watch (Pebble)     | Protocol                                                                    |
 | ------------------- | ------------------ | --------------------------------------------------------------------------- |
-| v0.1.91 – *current* | v0.6.2 – *current* | Retry-queue watch→phone commands; per-alarm watch sound + vibration pattern |
+| v0.1.91 – v0.1.93 | v0.6.2 – v0.6.3 | Retry-queue watch→phone commands; per-alarm watch sound + vibration pattern |
 ## Building
 ```bash
 # Android companion (debug)

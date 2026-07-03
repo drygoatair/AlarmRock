@@ -25,7 +25,7 @@
             android:layout_height="wrap_content"
             android:text="Label"
             android:textSize="13sp"
-            android:textColor="#757575"
+            android:textColor="@color/editor_heading"
             android:layout_marginBottom="4dp"/>
 
         <com.google.android.material.textfield.TextInputLayout
@@ -51,7 +51,7 @@
             android:layout_height="wrap_content"
             android:text="Repeat"
             android:textSize="13sp"
-            android:textColor="#757575"
+            android:textColor="@color/editor_heading"
             android:layout_marginBottom="4dp"/>
 
         <Spinner
@@ -66,7 +66,7 @@
             android:layout_height="wrap_content"
             android:text="Alert mode"
             android:textSize="13sp"
-            android:textColor="#757575"
+            android:textColor="@color/editor_heading"
             android:layout_marginBottom="4dp"/>
 
         <Spinner
@@ -94,14 +94,14 @@
                     android:layout_height="wrap_content"
                     android:text="@string/pre_alert_label"
                     android:textSize="16sp"
-                    android:textColor="#212121"/>
+                    android:textColor="@color/editor_primary"/>
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Watch vibrates 1 minute before alarm"
                     android:textSize="13sp"
-                    android:textColor="#757575"/>
+                    android:textColor="@color/editor_heading"/>
 
             </LinearLayout>
 
