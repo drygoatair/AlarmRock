@@ -19,12 +19,14 @@ Watch app is colour touch and sound enabled (tested on Pebble Time 2) and also m
 	- Remote open the Alarm Rock app on your pebble to enable sync
 	- Allows you to define MORE than the normal pebble 8x total alarms on the watch. 
 		- When the alarms sound, the phone will automatically ensure to queue the NEXT 8x alarms
+
 <img src="assets/screenshots/AlarmList_screenshot.png" width="200" alt="Phone — alarm list"> <img src="assets/screenshots/AlarmDetail_screenshot.png" width="200" alt="Phone — alarm detail">
 
 ### Watch
 - List synced alarms
 - Enable / disable individual alarms
 - When alarms sound, select the action to take from: Snooze, Dismiss on both watch and phone, or acknowledge on the watch when using the `T minus 1min` option.
+
 <img src="assets/screenshots/pebble_AlarmList_screenshot.png" width="200" alt="Watch — alarm list"> <img src="assets/screenshots/pebble_AlarmRinging_screenshot.png" width="200" alt="Watch — alarm ringing">
 
 ### T minus 1min option
