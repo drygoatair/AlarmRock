@@ -26,6 +26,12 @@ class AlarmRepository(private val context: Context) {
 
     suspend fun getById(id: Int): Alarm? = getAll().find { it.id == id }
 
+    /** Replace the entire alarm list (used by import/restore), preserving imported ids. */
+    suspend fun replaceAll(alarms: List<Alarm>) = withContext(Dispatchers.IO) {
+        AlarmStore.save(context, alarms)
+        _alarms.value = alarms.byTime()
+    }
+
     suspend fun insert(alarm: Alarm): Int = withContext(Dispatchers.IO) {
         val list = AlarmStore.load(context).toMutableList()
         val newId = (list.maxOfOrNull { it.id } ?: 0) + 1

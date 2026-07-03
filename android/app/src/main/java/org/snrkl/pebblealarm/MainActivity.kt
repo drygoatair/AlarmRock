@@ -63,6 +63,33 @@ class MainActivity : AppCompatActivity() {
         viewModel.updateAlarm(alarm.copy(ringtoneUri = uri?.toString() ?: ""))
     }
 
+    // Export: create a JSON file via the system document picker, write the backup to it.
+    private val exportLauncher = registerForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri == null) return@registerForActivityResult
+        try {
+            contentResolver.openOutputStream(uri)?.use { it.write(viewModel.buildExportJson().toByteArray()) }
+            Snackbar.make(binding.root, "Alarms exported", Snackbar.LENGTH_LONG).show()
+        } catch (e: Exception) {
+            Snackbar.make(binding.root, "Export failed: ${e.message}", Snackbar.LENGTH_LONG).show()
+        }
+    }
+
+    // Import: pick a file, read it, confirm, then replace the alarm list.
+    private val importLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri == null) return@registerForActivityResult
+        val json = try {
+            contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+        } catch (e: Exception) {
+            Snackbar.make(binding.root, "Couldn't read file: ${e.message}", Snackbar.LENGTH_LONG).show()
+            null
+        } ?: return@registerForActivityResult
+        confirmAndImport(json)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
@@ -140,8 +167,21 @@ class MainActivity : AppCompatActivity() {
         return when (item.itemId) {
             R.id.action_sync -> { viewModel.syncNow(); true }
             R.id.action_launch_watch -> { viewModel.launchWatchApp(); true }
+            R.id.action_export -> { exportLauncher.launch("alarm-rock-alarms.json"); true }
+            R.id.action_import -> { importLauncher.launch(arrayOf("*/*")); true }
             else -> super.onOptionsItemSelected(item)
         }
+    }
+
+    /** Import replaces the current list, so confirm when there are alarms to lose. */
+    private fun confirmAndImport(json: String) {
+        if (viewModel.alarmCount() == 0) { viewModel.importAlarms(json); return }
+        AlertDialog.Builder(this)
+            .setTitle("Import alarms?")
+            .setMessage("This replaces your current ${viewModel.alarmCount()} alarm(s) with the ones in the file.")
+            .setPositiveButton("Replace") { _, _ -> viewModel.importAlarms(json) }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 
     override fun onResume() {

@@ -13,6 +13,7 @@ import kotlinx.coroutines.launch
 import org.snrkl.pebblealarm.alarm.AlarmScheduler
 import org.snrkl.pebblealarm.data.Alarm
 import org.snrkl.pebblealarm.data.AlarmRepository
+import org.snrkl.pebblealarm.data.AlarmStore
 import org.snrkl.pebblealarm.data.SyncStateRepository
 import org.snrkl.pebblealarm.pebble.PebbleSender
 
@@ -122,6 +123,36 @@ class AlarmViewModel(app: Application) : AndroidViewModel(app) {
         }
         PebbleSender.sendAlarmList(getApplication(), AlarmRepository.alarms.value, watch)
         _syncStatus.tryEmit("Synced ${AlarmRepository.alarms.value.size} alarm(s) to watch")
+    }
+
+    // -------------------------------------------------------------------------
+    // Backup export / import
+    // -------------------------------------------------------------------------
+
+    /** JSON backup of the current alarm list, for writing to a user-chosen file. */
+    fun buildExportJson(): String = AlarmStore.exportToJson(AlarmRepository.alarms.value)
+
+    /** Number of alarms currently held (used to phrase the import confirmation). */
+    fun alarmCount(): Int = AlarmRepository.alarms.value.size
+
+    /**
+     * Replace all alarms with an imported set: cancel the outgoing schedules, persist the
+     * imported list, reschedule, and re-sync the watch. Outcome is reported via syncStatus.
+     */
+    fun importAlarms(json: String) = viewModelScope.launch {
+        val imported = try {
+            AlarmStore.parseImport(json)
+        } catch (e: Exception) {
+            _syncStatus.tryEmit("Import failed: ${e.message ?: "invalid file"}")
+            return@launch
+        }
+        val app: Application = getApplication()
+        AlarmRepository.alarms.value.forEach { AlarmScheduler.cancel(app, it) }
+        repo.replaceAll(imported)
+        AlarmScheduler.scheduleAll(app, AlarmRepository.alarms.value)
+        SyncStateRepository.markUnsynced(app)
+        _syncStatus.tryEmit("Imported ${imported.size} alarm(s)")
+        pushToWatch()
     }
 
     /** Attempt to launch the watch app (called from toolbar button or after upgrade prompt). */

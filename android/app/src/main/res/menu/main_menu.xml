@@ -11,4 +11,12 @@
         android:title="Sync to watch"
         android:icon="@drawable/ic_repeat"
         app:showAsAction="ifRoom"/>
+    <item
+        android:id="@+id/action_export"
+        android:title="Export alarms…"
+        app:showAsAction="never"/>
+    <item
+        android:id="@+id/action_import"
+        android:title="Import alarms…"
+        app:showAsAction="never"/>
 </menu>

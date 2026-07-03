@@ -6,6 +6,10 @@ Only publicly shipped versions are listed here.
 
 ## Phone (Android)
 
+### v0.1.92
+- Export and import your alarms to a file (overflow menu → *Export / Import alarms*).
+  Back up your alarm list, or restore it after reinstalling.
+
 ### v0.1.91
 - Fix: the alarm could keep ringing after dismiss when a second alarm or a snooze
   re-fire started a new ringtone. The previous ringtone (and vibration) is now
@@ -21,6 +25,9 @@ Only publicly shipped versions are listed here.
   only a heads-up banner showed in that case).
 
 ## Watch (Pebble)
+
+### v0.6.3
+- New app menu icon.
 
 ### v0.6.2
 - Reliable watch→phone commands via an outbound retry queue.

@@ -41,6 +41,44 @@ object AlarmStore {
             .edit().putString(KEY, arr.toString()).apply()
     }
 
+    // ------------------------------------------------------------------------
+    // Backup export / import (share the same per-alarm JSON as the store above)
+    // ------------------------------------------------------------------------
+
+    private const val EXPORT_FORMAT  = "alarm-rock-alarms"
+    private const val EXPORT_VERSION = 1
+
+    /** Serialise alarms to a versioned JSON envelope suitable for saving to a file. */
+    fun exportToJson(alarms: List<Alarm>): String {
+        val arr = JSONArray()
+        alarms.forEach { arr.put(toJson(it)) }
+        return JSONObject().apply {
+            put("format",  EXPORT_FORMAT)
+            put("version", EXPORT_VERSION)
+            put("count",   alarms.size)
+            put("alarms",  arr)
+        }.toString(2)
+    }
+
+    /**
+     * Parse an exported backup. Accepts the versioned envelope, or a bare JSON array
+     * (lenient, for hand-edited files). Throws IllegalArgumentException / JSONException
+     * on anything unrecognised — callers surface the message to the user.
+     */
+    fun parseImport(json: String): List<Alarm> {
+        val trimmed = json.trim()
+        val arr: JSONArray = when {
+            trimmed.startsWith("{") -> {
+                val obj = JSONObject(trimmed)
+                require(obj.optString("format") == EXPORT_FORMAT) { "Not an Alarm Rock backup file" }
+                obj.optJSONArray("alarms") ?: throw IllegalArgumentException("Backup contains no alarms")
+            }
+            trimmed.startsWith("[") -> JSONArray(trimmed)
+            else -> throw IllegalArgumentException("Unrecognised file format")
+        }
+        return (0 until arr.length()).map { fromJson(arr.getJSONObject(it)) }
+    }
+
     private fun toJson(a: Alarm): JSONObject = JSONObject().apply {
         put("id",                   a.id)
         put("label",                a.label)
