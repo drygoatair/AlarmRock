@@ -7,4 +7,79 @@
     <string name="repeat">Repeat</string>
     <string name="alert_mode">Alert mode</string>
     <string name="pre_alert_label">Watch vibrate 1 min early</string>
+
+    <!-- Bottom navigation tabs -->
+    <string name="tab_alarm">Alarm</string>
+    <string name="tab_clock">Clock</string>
+    <string name="tab_timer">Timer</string>
+    <string name="tab_stopwatch">Stopwatch</string>
+
+    <!-- Stopwatch -->
+    <string name="stopwatch_laps">Laps</string>
+    <string name="stopwatch_split">Split</string>
+    <string name="stopwatch_total">Total</string>
+    <string name="stopwatch_no_laps">No laps yet</string>
+    <string name="stopwatch_reset">Reset</string>
+    <string name="stopwatch_start">Start</string>
+    <string name="stopwatch_pause">Pause</string>
+    <string name="stopwatch_lap">Lap</string>
+    <string name="stopwatch_lap_index">#\u0020%1$d</string>
+
+    <!-- Timer -->
+    <string name="timer_add">Add timer</string>
+    <string name="timer_add_minute">+ 1:00</string>
+    <string name="timer_add_time">+ %1$s</string>
+    <string name="timer_settings">Timer settings</string>
+    <string name="timer_default_sound">Default timer sound</string>
+    <string name="timer_default_add">Default add-time</string>
+    <string name="timer_sound_system">System default alarm tone</string>
+    <string name="timer_pick_sound">Choose sound</string>
+    <string name="timer_add_hint">How much the + button on a timer adds</string>
+    <string name="timer_add_less">− 30 sec</string>
+    <string name="timer_add_more">+ 30 sec</string>
+    <string name="timer_this_sound">This timer\'s sound</string>
+    <string name="timer_reset">Reset</string>
+    <string name="timer_delete">Delete timer</string>
+    <string name="timer_start">Start</string>
+    <string name="timer_pause">Pause</string>
+    <string name="timer_none">No timers yet — tap + to add one</string>
+    <string name="timer_expired">Time\'s up</string>
+    <string name="timer_new_title">New timer</string>
+    <string name="timer_edit_title">Edit timer</string>
+    <string name="timer_icon">Timer icon</string>
+    <string name="keypad_hint">Digits fill from the right — 130 is 1 min 30 sec</string>
+    <string name="keypad_clear">Clear</string>
+    <string name="keypad_backspace">Backspace</string>
+    <string name="timer_label_hint">Label (optional)</string>
+    <string name="timer_dismiss">Dismiss</string>
+    <string name="timer_firing_multiple">%1$d timers finished</string>
+    <string name="timer_hours">h</string>
+    <string name="timer_minutes">m</string>
+    <string name="timer_seconds">s</string>
+    <string name="timer_zero">Enter a duration greater than zero</string>
+    <!-- Clock -->
+    <string name="clock_add">Add world clock</string>
+    <string name="clock_remove">Remove</string>
+    <string name="clock_none">No world clocks yet — tap the globe to add one</string>
+    <string name="clock_pick_title">Add a city</string>
+    <string name="clock_search_hint">Search cities</string>
+    <string name="clock_reorder">Drag to reorder</string>
+    <string name="clock_deleted">World clock removed</string>
+    <string name="timer_deleted">Timer deleted</string>
+    <string name="undo">Undo</string>
+    <string name="clock_sort_offset">Sort by GMT offset</string>
+    <string name="clock_sort_utc">UTC</string>
+    <string name="clock_sorted_gmt">Sorted by GMT offset</string>
+    <string name="clock_sorted_manual">Custom order — tap UTC to sort by GMT offset</string>
+
+    <string name="timer_intent_bad_length">Couldn\'t set that timer — the requested length was missing or out of range</string>
+
+    <plurals name="timer_notif_running">
+        <item quantity="one">%d timer running</item>
+        <item quantity="other">%d timers running</item>
+    </plurals>
+    <plurals name="timer_notif_firing">
+        <item quantity="one">%d timer finished</item>
+        <item quantity="other">%d timers finished</item>
+    </plurals>
 </resources>

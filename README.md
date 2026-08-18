@@ -25,6 +25,32 @@ The pebble watch app is colour, touch and sound enabled (tested on Pebble Time 2
 
 <img src="assets/screenshots/AlarmList_screenshot.png" width="200" alt="Phone — alarm list"> <img src="assets/screenshots/AlarmDetail_screenshot.png" width="200" alt="Phone — alarm detail">
 
+## <img src="assets/screenshots/PebbleAlarmAppIcon_android_v0.2.png" height="80" alt="Android app icon"> Clock, Timer & Stopwatch
+
+Alarm Rock is a full clock app on the phone, not just an alarm list. Four tabs: Alarm, Clock, Timer, Stopwatch.
+
+### World clock
+- Live local time and date, plus as many cities as you like
+- Every row states the absolute offset **and** how it relates to you — `GMT+10 · Same time`, `GMT-7 · 17 hours behind`
+- Half-hour and quarter-hour zones are shown in full (`GMT+5:30 · 4 hours 30 minutes behind`), never rounded to the nearest hour
+- Sorted by GMT offset by default; drag to arrange them your way, and the **UTC** button puts them back
+- Offsets are computed live, so daylight saving on either side is always accounted for
+
+### Timers
+- As many concurrent timers as you want, each named, each with its own icon and alert tone
+- Type the duration on a keypad — digits fill from the right, so `130` is 1 min 30 sec
+- Countdown ring empties anticlockwise as the time runs down
+- `+ 1:00` to extend, and the amount is configurable
+- Timers keep running with the app closed and fire with a full-screen alert; dismissing **keeps** the timer so you can run it again
+- Works with the standard Android timer intents, so "set a timer for 5 minutes" from Assistant (or a smart ring) can land here
+
+### Stopwatch
+- Elapsed time to hundredths
+- Splits with lap, split and total; fastest lap in green, slowest in red
+- The split list appears once you take a split, grows, then scrolls — and only follows the newest split while you are actually looking at it
+
+<img src="assets/screenshots/WorldClock_screenshot.png" width="200" alt="Phone — world clock"> <img src="assets/screenshots/Timers_screenshot.png" width="200" alt="Phone — timers"> <img src="assets/screenshots/Stopwatch_screenshot.png" width="200" alt="Phone — stopwatch">
+
 ## <img src="assets/screenshots/AlarmRock144.png" height="80" alt="Watch app icon"> Watch App Features
 - List synced alarms
 - Enable / disable individual alarms
@@ -65,7 +91,7 @@ message protocol changes. Within a row, either app can be updated freely.
 
 | Phone (Android)     | Watch (Pebble)     | Protocol                                                                    |
 | ------------------- | ------------------ | --------------------------------------------------------------------------- |
-| v0.1.91 – v0.1.93 | v0.6.2 – v0.6.3 | Retry-queue watch→phone commands; per-alarm watch sound + vibration pattern |
+| v0.1.91 – v0.1.105 | v0.6.2 – v0.6.4 | Retry-queue watch→phone commands; per-alarm watch sound + vibration pattern |
 ## Building
 ```bash
 # Android companion (debug)

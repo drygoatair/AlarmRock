@@ -9,4 +9,16 @@
     <color name="editor_primary">#FFFFFF</color>
     <color name="editor_value">#EEEEEE</color>
     <color name="editor_heading">#BBBBBB</color>
+
+    <!-- Stopwatch lap highlighting — lifted for contrast on dark surfaces. -->
+    <color name="lap_fastest">#81C784</color>
+    <color name="lap_slowest">#EF9A9A</color>
+
+    <!-- Stopwatch dial — ring dimmed, tick lifted so it reads on a dark surface. -->
+    <color name="stopwatch_ring">#42618F</color>
+    <color name="stopwatch_tick">#90CAF9</color>
+
+    <!-- Timer ring -->
+    <color name="timer_ring_track">#4A4F5C</color>
+    <color name="timer_ring_progress">#9FA8DA</color>
 </resources>

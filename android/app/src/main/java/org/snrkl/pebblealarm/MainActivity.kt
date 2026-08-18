@@ -4,47 +4,37 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.app.AlarmManager
 import android.content.Intent
-import android.graphics.Color
-import android.view.Menu
-import android.view.MenuItem
 import android.content.pm.PackageManager
-import androidx.appcompat.app.AlertDialog
-import com.google.android.material.timepicker.MaterialTimePicker
-import com.google.android.material.timepicker.TimeFormat
-import android.graphics.Canvas
-import android.graphics.Paint
-import android.media.RingtoneManager
+import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.activity.viewModels
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
-import androidx.lifecycle.lifecycleScope
-import androidx.recyclerview.widget.ItemTouchHelper
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
+import androidx.fragment.app.commit
 import com.google.android.material.snackbar.Snackbar
-import kotlinx.coroutines.launch
-import org.snrkl.pebblealarm.data.Alarm
 import org.snrkl.pebblealarm.databinding.ActivityMainBinding
-import org.snrkl.pebblealarm.ui.AlarmAdapter
-import java.text.SimpleDateFormat
-import java.util.Calendar
-import java.util.Locale
+import org.snrkl.pebblealarm.timer.TimerRepository
+import org.snrkl.pebblealarm.timer.TimerService
+import org.snrkl.pebblealarm.ui.AlarmFragment
+import org.snrkl.pebblealarm.ui.ClockFragment
+import org.snrkl.pebblealarm.ui.StopwatchFragment
+import org.snrkl.pebblealarm.ui.TimerFragment
 
+/**
+ * Shell activity.
+ *
+ * Owns the toolbar, the tab container and the app-level permission prompts. All alarm UI lives
+ * in [AlarmFragment]; the toolbar menu is supplied by whichever tab is showing (via MenuProvider),
+ * so sibling tabs — Clock, Timer, Stopwatch — can be added without touching this class.
+ */
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
-    private val viewModel: AlarmViewModel by viewModels()
-    private lateinit var adapter: AlarmAdapter
-    private var syncMenuItem: MenuItem? = null
-    private var launchWatchMenuItem: MenuItem? = null
-
-    private var pendingRingtoneAlarm: Alarm? = null
     private var exactAlarmWarning: Snackbar? = null
 
     private val notificationPermissionLauncher = registerForActivityResult(
@@ -54,100 +44,25 @@ class MainActivity : AppCompatActivity() {
             "Notification permission needed to show alarm alerts", Snackbar.LENGTH_LONG).show()
     }
 
-    private val ringtoneLauncher = registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) { result ->
-        val alarm = pendingRingtoneAlarm ?: return@registerForActivityResult
-        pendingRingtoneAlarm = null
-        val uri = result.data?.getParcelableExtra<Uri>(RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
-        viewModel.updateAlarm(alarm.copy(ringtoneUri = uri?.toString() ?: ""))
-    }
-
-    // Export: create a JSON file via the system document picker, write the backup to it.
-    private val exportLauncher = registerForActivityResult(
-        ActivityResultContracts.CreateDocument("application/json")
-    ) { uri ->
-        if (uri == null) return@registerForActivityResult
-        try {
-            contentResolver.openOutputStream(uri)?.use { it.write(viewModel.buildExportJson().toByteArray()) }
-            Snackbar.make(binding.root, "Alarms exported", Snackbar.LENGTH_LONG).show()
-        } catch (e: Exception) {
-            Snackbar.make(binding.root, "Export failed: ${e.message}", Snackbar.LENGTH_LONG).show()
-        }
-    }
-
-    // Import: pick a file, read it, confirm, then replace the alarm list.
-    private val importLauncher = registerForActivityResult(
-        ActivityResultContracts.OpenDocument()
-    ) { uri ->
-        if (uri == null) return@registerForActivityResult
-        val json = try {
-            contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
-        } catch (e: Exception) {
-            Snackbar.make(binding.root, "Couldn't read file: ${e.message}", Snackbar.LENGTH_LONG).show()
-            null
-        } ?: return@registerForActivityResult
-        confirmAndImport(json)
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
         setSupportActionBar(binding.toolbar)
 
-        adapter = AlarmAdapter(
-            onUpdate       = { viewModel.updateAlarm(it) },
-            onDelete       = { viewModel.deleteAlarm(it) },
-            onDuplicate    = { viewModel.duplicateAlarm(it) },
-            onPickRingtone = { pickRingtone(it) },
-            onExpand       = { pos -> binding.recyclerAlarms.smoothScrollToPosition(pos) }
-        )
-        binding.recyclerAlarms.layoutManager = LinearLayoutManager(this)
-        binding.recyclerAlarms.adapter = adapter
-        // Allow scrolling 25% of screen height past the last card
-        val pad8dp    = (8 * resources.displayMetrics.density).toInt()
-        val bottomPad = (resources.displayMetrics.heightPixels * 0.25).toInt()
-        binding.recyclerAlarms.setPadding(pad8dp, pad8dp, pad8dp, bottomPad)
-
-        attachSwipeToDelete()
-
-        lifecycleScope.launch { viewModel.alarms.collect { adapter.submitList(it) } }
-        lifecycleScope.launch { viewModel.scheduledAt.collect { showScheduledSnackbar(it) } }
-        lifecycleScope.launch { viewModel.newAlarmId.collect { id ->
-            adapter.expandedId = id
-        }}
-        lifecycleScope.launch { viewModel.syncStatus.collect {
-            Snackbar.make(binding.root, it, Snackbar.LENGTH_SHORT).show()
-        }}
-        lifecycleScope.launch { viewModel.upgradeDetected.collect {
-            viewModel.launchWatchApp()
-            Snackbar.make(binding.root,
-                "App updated — opening watch app to re-sync alarms",
-                Snackbar.LENGTH_LONG).show()
-        }}
-        lifecycleScope.launch {
-            var wasUnsynced = false
-            viewModel.unsyncedChanges.collect { unsynced ->
-                if (wasUnsynced && !unsynced) flashSyncGreen()
-                else updateSyncIcon(unsynced)
-                wasUnsynced = unsynced
-            }
+        binding.bottomNav.setOnItemSelectedListener { item ->
+            showTab(item.itemId)
+            true
+        }
+        if (savedInstanceState == null) {
+            binding.bottomNav.selectedItemId = tabFromIntent(intent) ?: R.id.tab_alarm
         }
 
-        binding.fabAddAlarm.setOnClickListener {
-            val picker = MaterialTimePicker.Builder()
-                .setTimeFormat(TimeFormat.CLOCK_24H)
-                .setInputMode(MaterialTimePicker.INPUT_MODE_KEYBOARD)
-                .setHour(7)
-                .setMinute(0)
-                .setTitleText("Set alarm time")
-                .build()
-            picker.show(supportFragmentManager, "new_alarm_time_picker")
-            picker.addOnPositiveButtonClickListener {
-                viewModel.addAlarm(Alarm(hour = picker.hour, minute = picker.minute))
-            }
-        }
+        // Re-assert timer scheduling on every app open, not just from the Timer tab: a force-stop
+        // cancels the app's pending alarms, so without this a running timer would keep counting
+        // down on screen and then never fire.
+        TimerRepository.load(applicationContext)
+        TimerService.sync(applicationContext)
 
         requestNotificationPermissionIfNeeded()
         requestExactAlarmPermissionIfNeeded()
@@ -155,38 +70,24 @@ class MainActivity : AppCompatActivity() {
         requestBatteryOptimizationExemptionIfNeeded()
     }
 
-    override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menuInflater.inflate(R.menu.main_menu, menu)
-        syncMenuItem = menu.findItem(R.id.action_sync)
-        launchWatchMenuItem = menu.findItem(R.id.action_launch_watch)
-        // The toolbar background is colorPrimary; Material3 tints the overflow (kebab) icon
-        // for a surface background, so it renders as low-contrast grey and vanishes. Force
-        // white to match the title and the (explicitly tinted) action icons.
-        binding.toolbar.overflowIcon?.setTint(Color.WHITE)
-        launchWatchMenuItem?.icon?.setTint(Color.WHITE)
-        updateSyncIcon(viewModel.unsyncedChanges.value)
-        return true
+    /**
+     * The activity is singleTop, so a second SHOW_TIMERS while it is already open arrives here
+     * rather than through onCreate. Without this the intent would be silently ignored and the
+     * user would be left looking at whatever tab they had open.
+     */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        tabFromIntent(intent)?.let { binding.bottomNav.selectedItemId = it }
     }
 
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        return when (item.itemId) {
-            R.id.action_sync -> { viewModel.syncNow(); true }
-            R.id.action_launch_watch -> { viewModel.launchWatchApp(); true }
-            R.id.action_export -> { exportLauncher.launch("alarm-rock-alarms.json"); true }
-            R.id.action_import -> { importLauncher.launch(arrayOf("*/*")); true }
-            else -> super.onOptionsItemSelected(item)
-        }
-    }
-
-    /** Import replaces the current list, so confirm when there are alarms to lose. */
-    private fun confirmAndImport(json: String) {
-        if (viewModel.alarmCount() == 0) { viewModel.importAlarms(json); return }
-        AlertDialog.Builder(this)
-            .setTitle("Import alarms?")
-            .setMessage("This replaces your current ${viewModel.alarmCount()} alarm(s) with the ones in the file.")
-            .setPositiveButton("Replace") { _, _ -> viewModel.importAlarms(json) }
-            .setNegativeButton("Cancel", null)
-            .show()
+    /** Maps the caller's requested tab name onto a nav item, or null when none was asked for. */
+    private fun tabFromIntent(intent: Intent?): Int? = when (intent?.getStringExtra(EXTRA_OPEN_TAB)) {
+        TAB_TIMER     -> R.id.tab_timer
+        TAB_CLOCK     -> R.id.tab_clock
+        TAB_STOPWATCH -> R.id.tab_stopwatch
+        TAB_ALARM     -> R.id.tab_alarm
+        else          -> null
     }
 
     override fun onResume() {
@@ -196,97 +97,50 @@ class MainActivity : AppCompatActivity() {
         warnIfExactAlarmsBlocked()
     }
 
-    // -------------------------------------------------------------------------
-    // Swipe-to-delete with red reveal panel
-    // -------------------------------------------------------------------------
-
-    private fun attachSwipeToDelete() {
-        val deleteColor  = 0xFFD32F2F.toInt()
-        val bgPaint      = Paint().apply { color = deleteColor }
-        val deleteIcon   = ContextCompat.getDrawable(this, R.drawable.ic_delete)!!
-        val iconSizePx   = (28 * resources.displayMetrics.density).toInt()
-        val iconPadPx    = (20 * resources.displayMetrics.density).toInt()
-
-        val helper = ItemTouchHelper(object : ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.RIGHT) {
-
-            override fun getSwipeThreshold(viewHolder: RecyclerView.ViewHolder) = 0.6f
-
-            override fun onMove(rv: RecyclerView, vh: RecyclerView.ViewHolder, t: RecyclerView.ViewHolder) = false
-
-            override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {
-                val pos   = viewHolder.adapterPosition
-                val alarm = adapter.currentList.getOrNull(pos) ?: return
-                viewModel.deleteAlarm(alarm)
-                Snackbar.make(binding.root, "Alarm deleted", Snackbar.LENGTH_LONG)
-                    .setAction("Undo") { viewModel.addAlarm(alarm.copy(id = 0)) }
-                    .show()
-            }
-
-            override fun onChildDraw(
-                c: Canvas, recyclerView: RecyclerView,
-                viewHolder: RecyclerView.ViewHolder,
-                dX: Float, dY: Float, actionState: Int, isCurrentlyActive: Boolean
-            ) {
-                if (actionState == ItemTouchHelper.ACTION_STATE_SWIPE && dX > 0f) {
-                    val item = viewHolder.itemView
-
-                    // Red background fills the revealed area
-                    c.drawRect(
-                        item.left.toFloat(), item.top.toFloat(),
-                        item.left + dX, item.bottom.toFloat(),
-                        bgPaint
-                    )
-
-                    // Trash icon — centred vertically, pinned to left with padding
-                    val iconTop  = item.top + (item.height - iconSizePx) / 2
-                    val iconLeft = item.left + iconPadPx
-                    if (dX > iconSizePx + iconPadPx) {
-                        deleteIcon.setBounds(iconLeft, iconTop, iconLeft + iconSizePx, iconTop + iconSizePx)
-                        deleteIcon.draw(c)
-                    }
-                }
-                super.onChildDraw(c, recyclerView, viewHolder, dX, dY, actionState, isCurrentlyActive)
-            }
-        })
-        helper.attachToRecyclerView(binding.recyclerAlarms)
+    /**
+     * The toolbar is owned here but its menu is inflated by the visible tab, so the tab asks the
+     * activity to re-apply the white overflow tint after inflation. Material3 would otherwise tint
+     * the kebab for a surface background, rendering it near-invisible on the coloured app bar.
+     */
+    fun tintOverflowIconWhite() {
+        binding.toolbar.overflowIcon?.setTint(Color.WHITE)
     }
 
     // -------------------------------------------------------------------------
-    // Ringtone picker
+    // Tabs
     // -------------------------------------------------------------------------
 
-    private fun pickRingtone(alarm: Alarm) {
-        pendingRingtoneAlarm = alarm
-        val currentUri = if (alarm.ringtoneUri.isNotBlank()) Uri.parse(alarm.ringtoneUri)
-                         else RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-        val intent = Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
-            putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALARM)
-            putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
-            putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, currentUri)
-            putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, "Select alarm tone")
+    /**
+     * Swap in the selected tab, reusing the existing instance when we already have one so a tab's
+     * scroll position and transient view state survive switching away and back.
+     *
+     * Each tab supplies its own toolbar menu via MenuProvider (scoped to its view lifecycle), so
+     * the app bar actions follow the visible tab with no bookkeeping here.
+     */
+    private fun showTab(itemId: Int) {
+        val tag = tagFor(itemId)
+        if (supportFragmentManager.findFragmentById(R.id.tab_container)?.tag == tag) return
+
+        val fragment = supportFragmentManager.findFragmentByTag(tag) ?: when (itemId) {
+            R.id.tab_alarm     -> AlarmFragment()
+            R.id.tab_clock     -> ClockFragment()
+            R.id.tab_timer     -> TimerFragment()
+            R.id.tab_stopwatch -> StopwatchFragment()
+            else               -> return
         }
-        ringtoneLauncher.launch(intent)
+
+        supportFragmentManager.commit {
+            setReorderingAllowed(true)
+            replace(R.id.tab_container, fragment, tag)
+        }
     }
 
-    // -------------------------------------------------------------------------
-    // Snackbar
-    // -------------------------------------------------------------------------
-
-    private fun showScheduledSnackbar(triggerMs: Long) {
-        val cal      = Calendar.getInstance().apply { timeInMillis = triggerMs }
-        val today    = Calendar.getInstance()
-        val tomorrow = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, 1) }
-        val timeFmt  = SimpleDateFormat("HH:mm", Locale.getDefault())
-        val dateFmt  = SimpleDateFormat("EEE d MMM", Locale.getDefault())
-
-        val sameDay   = cal.get(Calendar.DAY_OF_YEAR) == today.get(Calendar.DAY_OF_YEAR) && cal.get(Calendar.YEAR) == today.get(Calendar.YEAR)
-        val isTomorrow = cal.get(Calendar.DAY_OF_YEAR) == tomorrow.get(Calendar.DAY_OF_YEAR) && cal.get(Calendar.YEAR) == tomorrow.get(Calendar.YEAR)
-        val when_ = when {
-            sameDay    -> "today at ${timeFmt.format(cal.time)}"
-            isTomorrow -> "tomorrow at ${timeFmt.format(cal.time)}"
-            else       -> "${dateFmt.format(cal.time)} at ${timeFmt.format(cal.time)}"
-        }
-        Snackbar.make(binding.root, "Alarm set for $when_", Snackbar.LENGTH_LONG).show()
+    private fun tagFor(itemId: Int): String = when (itemId) {
+        R.id.tab_alarm     -> TAG_ALARM
+        R.id.tab_clock     -> TAG_CLOCK
+        R.id.tab_timer     -> TAG_TIMER
+        R.id.tab_stopwatch -> TAG_STOPWATCH
+        else               -> TAG_ALARM
     }
 
     // -------------------------------------------------------------------------
@@ -377,15 +231,17 @@ class MainActivity : AppCompatActivity() {
         exactAlarmWarning!!.show()
     }
 
-    private fun updateSyncIcon(unsynced: Boolean) {
-        syncMenuItem?.icon?.setTint(
-            if (unsynced) Color.parseColor("#FF9800")  // amber = changes pending
-            else Color.WHITE
-        )
-    }
+    companion object {
+        /** Ask MainActivity to open a particular tab, e.g. from the AlarmClock intent handlers. */
+        const val EXTRA_OPEN_TAB = "org.snrkl.pebblealarm.OPEN_TAB"
+        const val TAB_ALARM     = "alarm"
+        const val TAB_CLOCK     = "clock"
+        const val TAB_TIMER     = "timer"
+        const val TAB_STOPWATCH = "stopwatch"
 
-    private fun flashSyncGreen() {
-        syncMenuItem?.icon?.setTint(Color.parseColor("#4CAF50"))
-        binding.root.postDelayed({ updateSyncIcon(false) }, 2000L)
+        private const val TAG_ALARM     = "tab_alarm"
+        private const val TAG_CLOCK     = "tab_clock"
+        private const val TAG_TIMER     = "tab_timer"
+        private const val TAG_STOPWATCH = "tab_stopwatch"
     }
 }

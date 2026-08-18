@@ -10,4 +10,16 @@
     <color name="editor_primary">#212121</color>   <!-- primary text (e.g. Pre-alert)     -->
     <color name="editor_value">#555555</color>     <!-- editor values (icon name, repeat) -->
     <color name="editor_heading">#757575</color>   <!-- section headings / helper text    -->
+
+    <!-- Stopwatch lap highlighting. Night variants in values-night/colors.xml. -->
+    <color name="lap_fastest">#2E7D32</color>
+    <color name="lap_slowest">#C62828</color>
+
+    <!-- Stopwatch dial -->
+    <color name="stopwatch_ring">#90CAF9</color>
+    <color name="stopwatch_tick">#0D47A1</color>
+
+    <!-- Timer ring -->
+    <color name="timer_ring_track">#C9CEDB</color>
+    <color name="timer_ring_progress">#3F51B5</color>
 </resources>

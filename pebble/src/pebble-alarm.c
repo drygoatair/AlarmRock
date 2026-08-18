@@ -989,8 +989,75 @@ static void vibe_repeat_callback(void *context) {
     s_vibe_timer = app_timer_register(2000, vibe_repeat_callback, NULL);
 }
 
+/* ─── Alert backlight ───────────────────────────────────────────────
+ * The watch alarm was silent to the eye in a dark room: the screen stays unlit unless the wrist
+ * is flicked, so the alert could be felt but not read. light_enable() forces the backlight on
+ * regardless of the ambient sensor; flashing it makes the alarm findable at a glance and matches
+ * how the phone screen behaves when an alarm fires.
+ *
+ * MUST be paired with alert_light_stop() on every exit path — light_enable(true) is indefinite,
+ * so a missed disable would leave the backlight burning until the watch reboots. */
+static AppTimer *s_light_timer = NULL;
+static bool      s_light_on    = false;
+
+static void light_flash_callback(void *data) {
+    s_light_on = !s_light_on;
+    light_enable(s_light_on);
+    /* Longer on than off: readable rather than strobing. */
+    s_light_timer = app_timer_register(s_light_on ? 900 : 350, light_flash_callback, NULL);
+}
+
+static void alert_light_start(void) {
+    if (s_light_timer) return;          /* already flashing */
+    s_light_on = true;
+    light_enable(true);
+    s_light_timer = app_timer_register(900, light_flash_callback, NULL);
+}
+
+static void alert_light_stop(void) {
+    if (s_light_timer) {
+        app_timer_cancel(s_light_timer);
+        s_light_timer = NULL;
+    }
+    s_light_on = false;
+    light_enable(false);                /* hand the backlight back to the system */
+}
+
+/* ─── Covered by a notification ─────────────────────────────────────
+ * The operator reported the alarm appearing "under" watch notifications, needing them dismissed
+ * to reach it.
+ *
+ * Pebble OS notifications are SYSTEM MODAL windows drawn above every app, and the SDK exposes no
+ * way for an app to raise itself above one — app_focus_service only lets us observe it happening
+ * ("Out focus events are triggered when a modal window is about to open and cover the app").
+ * There is no always-on-top, no modal priority, and no notification suppression in the public API.
+ *
+ * So this cannot be fixed, only mitigated, and the mitigation is what matters in practice: keep
+ * alerting the whole time we are covered so the alarm is never silently buried, and re-assert our
+ * own window as soon as the modal goes away, so the user lands back on the alarm rather than on
+ * whatever we were showing before. */
+static void alert_focus_handler(bool in_focus) {
+    if (!s_pre_window) return;                       /* no alert in progress */
+    if (in_focus) {
+        APP_LOG(APP_LOG_LEVEL_INFO, "alert regained focus — re-asserting alarm window");
+        /* The modal has gone. If our alert window slipped down our own stack, bring it back. */
+        if (window_stack_get_top_window() != s_pre_window) {
+            window_stack_push(s_pre_window, false);
+        }
+        alert_light_start();                         /* the modal may have taken the backlight */
+    } else {
+        APP_LOG(APP_LOG_LEVEL_INFO,
+                "alert covered by a system modal (notification) — continuing to alert");
+        /* Deliberately keep vibrating and sounding. Being covered must not mean being silenced. */
+    }
+}
+
 static void pre_alert_start_vibe(void) {
     vibe_repeat_callback(NULL);
+    alert_light_start();
+    app_focus_service_subscribe_handlers((AppFocusHandlers){
+        .did_focus = alert_focus_handler
+    });
 }
 
 /* Stops every alert channel (vibration + tone). Called from every dismiss path. */
@@ -1001,6 +1068,8 @@ static void pre_alert_stop_vibe(void) {
     }
     vibes_cancel();
     pre_alert_stop_sound();
+    alert_light_stop();
+    app_focus_service_unsubscribe();
 }
 
 /* Remember the user has dealt with the current pre-alert occurrence, so re-opening the

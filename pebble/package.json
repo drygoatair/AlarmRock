@@ -1,11 +1,11 @@
 {
   "name": "pebble-alarm",
   "author": "snrkl-labs",
-  "version": "0.6.3",
+  "version": "0.6.4",
   "keywords": [
     "pebble-app"
   ],
-  "license": "GPL-3.0-or-later",
+  "license": "UNLICENSED",
   "pebble": {
     "displayName": "Alarm Rock",
     "description": "Manage all your alarms from your Pebble.\n\nSet alarms once in the Android companion app, then control them from your wrist \u2014 no phone needed at 6am.\n\nFeatures:\n\u2022 Pre-alert on your wrist 1 minute before your alarm sounds \u2014 a gentler signal before the phone rings\n\u2022 Snooze or dismiss straight from the watch (UP=snooze, DOWN=dismiss)\n\u2022 View and enable/disable any alarm from the watch alarm list\n\u2022 Custom labels and icons per alarm\n\u2022 Flexible repeat: once, weekly, fortnightly (this week / next week), monthly\n\nRequires the Alarm Rock Android companion app.\nWorks on de-Googled phones (no Play Services dependency).",

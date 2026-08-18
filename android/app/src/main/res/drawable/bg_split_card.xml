@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Split-list panel: rounded with a soft outline, so it reads as a card rather than a slab. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="?attr/colorSurfaceVariant"/>
+    <corners android:radius="16dp"/>
+    <stroke android:width="1dp" android:color="?attr/colorOutlineVariant"/>
+</shape>

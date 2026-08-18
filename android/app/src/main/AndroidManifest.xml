@@ -25,10 +25,46 @@
 
         <activity
             android:name=".MainActivity"
+            android:launchMode="singleTop"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!--
+          Standard AlarmClock timer intents, so Alarm Rock appears as a provider option when the
+          system, Assistant, or the Index 01 core app asks for a timer. No UI of its own: it acts
+          and finishes, which is what EXTRA_SKIP_UI requires.
+
+          NOTE: the four ALARM actions (SET_ALARM, SHOW_ALARMS, SNOOZE_ALARM, DISMISS_ALARM) are
+          deliberately NOT registered yet — operator decision, "timer today, stage alarms for
+          later". Claiming them puts Alarm Rock in the chooser for Assistant "set an alarm"
+          requests too, which currently go to another clock app, so it needs explicit sign-off.
+          To enable, uncomment the block below and implement the handlers in TimerIntentActivity's
+          alarm equivalent.
+
+          <intent-filter>
+              <action android:name="android.intent.action.SET_ALARM" />
+              <action android:name="android.intent.action.SHOW_ALARMS" />
+              <action android:name="android.intent.action.SNOOZE_ALARM" />
+              <action android:name="android.intent.action.DISMISS_ALARM" />
+              <category android:name="android.intent.category.DEFAULT" />
+          </intent-filter>
+        -->
+        <activity
+            android:name=".timer.TimerIntentActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Transparent">
+            <intent-filter>
+                <action android:name="android.intent.action.SET_TIMER" />
+                <action android:name="android.intent.action.SHOW_TIMERS" />
+                <action android:name="android.intent.action.DISMISS_TIMER" />
+                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
 
@@ -72,6 +108,24 @@
         <service
             android:name=".alarm.PreAlertService"
             android:exported="false" />
+
+        <!-- Full-screen timer alert. Same treatment as the alarm firing screen: shows over the
+             keyguard and turns the screen on, so a timer going off is answerable without
+             unlocking. -->
+        <activity
+            android:name=".timer.TimerFiringActivity"
+            android:exported="false"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:launchMode="singleTop"
+            android:excludeFromRecents="true"/>
+
+        <!-- Timer countdown + expiry service. Runs without any Activity so timers created via
+             AlarmClock.ACTION_SET_TIMER with EXTRA_SKIP_UI still fire. -->
+        <service
+            android:name=".timer.TimerService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
 
         <!-- Alarm sound/notification/vibration service -->
         <service

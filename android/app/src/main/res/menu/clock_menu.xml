@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/action_sort_offset"
+        android:title="@string/clock_sort_offset"
+        app:actionLayout="@layout/action_sort_gmt"
+        app:showAsAction="always"/>
+</menu>
