@@ -94,6 +94,7 @@ object AlarmStore {
         put("watchVibrateEnabled",  a.watchVibrateEnabled)
         put("watchVibratePattern",  a.watchVibratePattern.name)
         put("watchSoundEnabled",    a.watchSoundEnabled)
+        put("watchCanStop",         a.watchCanStop)
         put("snoozeDuration",       a.snoozeDuration)
         put("preAlert",             a.preAlertEnabled)
         put("iconIndex",            a.iconIndex)
@@ -152,6 +153,7 @@ object AlarmStore {
             watchVibrateEnabled  = o.optBoolean("watchVibrateEnabled", true),
             watchVibratePattern  = watchVibratePattern,
             watchSoundEnabled    = o.optBoolean("watchSoundEnabled", false),
+            watchCanStop         = o.optBoolean("watchCanStop", true),
             snoozeDuration       = o.optInt("snoozeDuration", 9),
             preAlertEnabled      = o.optBoolean("preAlert", true),
             iconIndex            = o.optInt("iconIndex", 0),

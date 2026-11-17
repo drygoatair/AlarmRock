@@ -9,7 +9,7 @@ resume_instructions.txt
 *.log
 
 # --- internal-only (never published) ---
-CLAUDE.md
+# CLAUDE.md
 
 # --- third-party / scratch assets (not part of this repo) ---
 assets/icons/uicons-solid-straight/
@@ -31,3 +31,4 @@ pebble/.lock-waf_linux_build
 # IDE
 .idea/
 *.iml
+.vscode/

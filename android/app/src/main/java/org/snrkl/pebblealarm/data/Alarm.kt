@@ -26,6 +26,7 @@ data class Alarm(
     val watchVibrateEnabled: Boolean = true,
     val watchVibratePattern: VibrationPattern = VibrationPattern.SHORT_PULSE,
     val watchSoundEnabled: Boolean = false,   // Casio-style beep on the watch during the alarm
+    val watchCanStop: Boolean = true,         // false = watch may only snooze; stopping is phone-only
 
     val snoozeDuration: Int = 9,           // minutes
     val preAlertEnabled: Boolean = true,

@@ -44,6 +44,8 @@
  * Pebble wakeup-delivery jitter + app cold-launch (~5s) so the watch buzzes as the phone
  * rings, or a touch before (matching the app's wrist-first design) rather than ~5s after. */
 #define PHONE_PHASE_LEAD_S  8
+/* How long the SNOOZED/STOPPED/CANCELLED result screen stays up before the app exits. */
+#define RESULT_SHOW_MS      5000
 
 /* Command values — must match PebbleKeys.kt */
 #define CMD_SYNC_REQUEST  0
@@ -280,7 +282,7 @@ static GFont s_icon_font_xl = NULL;     /* 40pt — emery alarm-sounding screen 
 
 static AlarmEntry s_alarms[MAX_ALARMS];
 static int        s_alarm_count = 0;
-static int        s_incoming_count = 0;
+static int        s_incoming_count = -1;  /* alarm count announced by the sync in progress; -1 = none */
 
 /* Per-alarm snooze duration in minutes, synced from the phone (KEY_ALARM_SNOOZE).
  * Held as a PARALLEL array rather than a field in AlarmEntry: adding a field would
@@ -297,6 +299,11 @@ static uint8_t s_watch_sound[MAX_ALARMS];
  * 0=SHORT_PULSE, 1=DOUBLE_TAP, 2=LONG_BURST, 3=ESCALATING), synced from the
  * phone (KEY_ALARM_WATCH_VIBE_PATTERN). Parallel array; default 0. */
 static uint8_t s_watch_vibe_pat[MAX_ALARMS];
+
+/* Per-alarm "watch may stop the alarm" flag, synced from the phone (KEY_ALARM_WATCH_STOP).
+ * Parallel array; default 1 (allowed) if never synced. 0 = the watch alert offers Snooze only;
+ * stop/silence must be done on the phone. */
+static uint8_t s_watch_stop[MAX_ALARMS];
 
 /* Clock fire time (epoch secs) of the pre-alert occurrence the user last handled
  * (snooze/stop/silence). Persisted so that re-opening the app while still inside
@@ -361,6 +368,7 @@ static bool        s_result_exit_app    = false;
 #define PERSIST_KEY_HANDLED  6   /* s_handled_fire[] parallel array (64 bytes) */
 #define PERSIST_KEY_SNOOZE_AT     7   /* s_snooze_at[] (64 bytes) */
 #define PERSIST_KEY_PHONEPHASE_AT 8   /* s_phonephase_at[] (64 bytes) */
+#define PERSIST_KEY_WATCH_STOP    9   /* s_watch_stop[] parallel array (16 bytes) */
 
 /* ─── Forward declarations ──────────────────────────────────────── */
 
@@ -371,6 +379,7 @@ static void cancel_all_wakeups(void);
 static void menu_layer_reload(void);
 static void pre_alert_show(int idx);
 static void pre_alert_stop_vibe(void);
+static bool occurrence_handled(int idx);
 static void send_command(int cmd, int index);
 static void show_result_window(ResultType type, bool exit_app);
 
@@ -384,6 +393,7 @@ static void save_alarms(void) {
     persist_write_data(PERSIST_KEY_SNOOZE, s_snooze_min, sizeof(s_snooze_min));
     persist_write_data(PERSIST_KEY_SOUND, s_watch_sound, sizeof(s_watch_sound));
     persist_write_data(PERSIST_KEY_VIBEPAT, s_watch_vibe_pat, sizeof(s_watch_vibe_pat));
+    persist_write_data(PERSIST_KEY_WATCH_STOP, s_watch_stop, sizeof(s_watch_stop));
     persist_write_data(PERSIST_KEY_HANDLED, s_handled_fire, sizeof(s_handled_fire));
     persist_write_data(PERSIST_KEY_SNOOZE_AT, s_snooze_at, sizeof(s_snooze_at));
     persist_write_data(PERSIST_KEY_PHONEPHASE_AT, s_phonephase_at, sizeof(s_phonephase_at));
@@ -396,7 +406,7 @@ static void seed_default_alarms(void) {
     memset(s_handled_fire, 0, sizeof(s_handled_fire));
     memset(s_snooze_at, 0, sizeof(s_snooze_at));
     memset(s_phonephase_at, 0, sizeof(s_phonephase_at));
-    for (int i = 0; i < MAX_ALARMS; i++) s_snooze_min[i] = 9;
+    for (int i = 0; i < MAX_ALARMS; i++) { s_snooze_min[i] = 9; s_watch_stop[i] = 1; }
     s_alarm_count = 2;
     s_alarms[0] = (AlarmEntry){ .hour=6,  .minute=31, .enabled=false,
                                  .repeat=REPEAT_WEEKDAY, .wakeup_id=-1,
@@ -417,7 +427,7 @@ static void load_alarms(void) {
     memset(s_handled_fire, 0, sizeof(s_handled_fire));
     memset(s_snooze_at, 0, sizeof(s_snooze_at));
     memset(s_phonephase_at, 0, sizeof(s_phonephase_at));
-    for (int i = 0; i < MAX_ALARMS; i++) s_snooze_min[i] = 9;
+    for (int i = 0; i < MAX_ALARMS; i++) { s_snooze_min[i] = 9; s_watch_stop[i] = 1; }
     if (!persist_exists(PERSIST_KEY_COUNT)) {
         seed_default_alarms();
         return;
@@ -441,6 +451,9 @@ static void load_alarms(void) {
     }
     if (persist_exists(PERSIST_KEY_VIBEPAT)) {
         persist_read_data(PERSIST_KEY_VIBEPAT, s_watch_vibe_pat, sizeof(s_watch_vibe_pat));
+    }
+    if (persist_exists(PERSIST_KEY_WATCH_STOP)) {
+        persist_read_data(PERSIST_KEY_WATCH_STOP, s_watch_stop, sizeof(s_watch_stop));
     }
     if (persist_exists(PERSIST_KEY_HANDLED)) {
         persist_read_data(PERSIST_KEY_HANDLED, s_handled_fire, sizeof(s_handled_fire));
@@ -495,16 +508,17 @@ static uint8_t wday_to_bit(int wday) {
  * Must match FORTNIGHTLY_EPOCH_MS / 1000 on the Android side. */
 #define FORTNIGHTLY_EPOCH_S  1704067200L
 
-static time_t next_trigger_for(int hour, int minute, uint8_t active_days, uint8_t freq, int8_t parity) {
-    time_t now = time(NULL);
-    struct tm *t = localtime(&now);
+/* Next occurrence of hour:minute strictly after `from` on an active day (and parity week). */
+static time_t next_trigger_from(time_t from, int hour, int minute,
+                                uint8_t active_days, uint8_t freq, int8_t parity) {
+    struct tm *t = localtime(&from);
     t->tm_hour = hour;
     t->tm_min  = minute;
     t->tm_sec  = 0;
     time_t trigger = mktime(t);
 
-    /* If already past for today, start search from tomorrow */
-    if (trigger <= now) trigger += 86400;
+    /* If already past for that day, start search from the day after */
+    if (trigger <= from) trigger += 86400;
 
     /* No day bits set → treat as every day */
     uint8_t days = (active_days == 0) ? DAY_ALL : active_days;
@@ -523,6 +537,10 @@ static time_t next_trigger_for(int hour, int minute, uint8_t active_days, uint8_
     return trigger;  /* fallback: return whatever day we landed on */
 }
 
+static time_t next_trigger_for(int hour, int minute, uint8_t active_days, uint8_t freq, int8_t parity) {
+    return next_trigger_from(time(NULL), hour, minute, active_days, freq, parity);
+}
+
 /* When the phone rings for a NORMAL (non-snoozed) firing of this alarm: the phone fires
  * its alarm PHONE_ALERT_OFFSET_S before the displayed clock time. */
 static time_t phone_fire_for_alarm(int idx) {
@@ -537,6 +555,9 @@ static time_t phone_fire_for_alarm(int idx) {
  * vibrate OR beep; sound only counts on a platform that actually has a speaker. */
 static bool watch_vibe_on(int i) {
     return (i >= 0 && i < s_alarm_count) && !(s_alarms[i].repeat & WATCH_VIBE_DISABLED_BIT);
+}
+static bool watch_stop_allowed(int i) {
+    return (i < 0 || i >= MAX_ALARMS) || (s_watch_stop[i] != 0);
 }
 static bool watch_sound_on(int i) {
 #if defined(PBL_SPEAKER)
@@ -561,23 +582,28 @@ static void schedule_wakeups_inner(int max_slots) {
      * rebuild so cancel_all_wakeups() can't starve them — they fire soonest, so they always
      * win a slot even with >8 enabled alarms. */
     enum { KIND_NORMAL, KIND_SNOOZE, KIND_PHONEPHASE };
-    typedef struct { int idx; int reason; int kind; time_t fire; time_t pre; } Candidate;
-    Candidate cands[MAX_ALARMS * 3];
+    /* Up to 4 candidates per alarm. Kept OFF the stack (static): this function shows an
+     * alert from inside its loop, which pushes a window and runs its load handler on top of
+     * whatever called us — from the AppMessage inbox callback that is already deep, and
+     * a ~1 KB array on the small app stack on top of that overflowed it. Not re-entrant,
+     * which is fine: nothing called from here schedules wakeups. */
+    typedef struct { time_t fire; time_t pre; uint8_t idx; uint8_t reason; uint8_t kind; } Candidate;
+    static Candidate cands[MAX_ALARMS * 4];
     int ncands = 0;
     for (int i = 0; i < s_alarm_count; i++) {
         if (!s_alarms[i].enabled) continue;
 
         /* Active snooze pre-alert (drop if its time has passed). */
         if (s_snooze_at[i] > now) {
-            cands[ncands++] = (Candidate){ i, i + SNOOZE_PHASE_OFFSET, KIND_SNOOZE,
-                                           s_snooze_at[i] + PRE_ALERT_OFFSET_S, s_snooze_at[i] };
+            cands[ncands++] = (Candidate){ s_snooze_at[i] + PRE_ALERT_OFFSET_S, s_snooze_at[i],
+                                           i, i + SNOOZE_PHASE_OFFSET, KIND_SNOOZE };
         } else if (s_snooze_at[i] != 0) {
             s_snooze_at[i] = 0;
         }
         /* Active phone-phase re-wake (s_phonephase_at is the wakeup time; phone rings LEAD later). */
         if (s_phonephase_at[i] > now) {
-            cands[ncands++] = (Candidate){ i, i + PHONE_PHASE_OFFSET, KIND_PHONEPHASE,
-                                           s_phonephase_at[i] + PHONE_PHASE_LEAD_S, s_phonephase_at[i] };
+            cands[ncands++] = (Candidate){ s_phonephase_at[i] + PHONE_PHASE_LEAD_S, s_phonephase_at[i],
+                                           i, i + PHONE_PHASE_OFFSET, KIND_PHONEPHASE };
         } else if (s_phonephase_at[i] != 0) {
             s_phonephase_at[i] = 0;
         }
@@ -588,7 +614,22 @@ static void schedule_wakeups_inner(int max_slots) {
             time_t pre  = fire - PRE_ALERT_OFFSET_S;
             APP_LOG(APP_LOG_LEVEL_INFO, "alarm[%d]: fire=%d pre=%d pre_in=%ds",
                     i, (int)fire, (int)pre, (int)(pre - now));
-            cands[ncands++] = (Candidate){ i, i, KIND_NORMAL, fire, pre };
+            cands[ncands++] = (Candidate){ fire, pre, i, i, KIND_NORMAL };
+
+            /* Inside this occurrence's pre-alert window (pre <= now < fire) the entry above
+             * can no longer be registered, and next_trigger_for() keeps returning this same
+             * occurrence until its clock time passes. Nothing is guaranteed to reschedule
+             * after that (e.g. the alarm is dismissed on the phone, or stopped on the watch),
+             * which left a repeating alarm with NO wakeup for its next occurrence — the phone
+             * then rang alone. So queue the following occurrence right now as well. A one-shot
+             * alarm has no following occurrence: the phone disables it once it fires. */
+            if (pre <= now && s_alarms[i].freq != FREQ_ONCE) {
+                time_t next_fire = next_trigger_from(fire, s_alarms[i].hour, s_alarms[i].minute,
+                                                     s_alarms[i].active_days, s_alarms[i].freq,
+                                                     s_alarms[i].parity);
+                cands[ncands++] = (Candidate){ next_fire, next_fire - PRE_ALERT_OFFSET_S,
+                                               i, i, KIND_NORMAL };
+            }
         }
     }
 
@@ -781,9 +822,13 @@ static void inbox_received(DictionaryIterator *it, void *context) {
     if (cmd == CMD_ALARM_DATA) {
         Tuple *count_t = dict_find(it, MESSAGE_KEY_ALARM_COUNT);
         if (count_t) {
+            /* Start of a sync. Entries are overwritten in place and the count is only
+             * applied at CMD_SYNC_DONE. Zeroing s_alarm_count here made every index invalid
+             * until the sync finished: an alert raised mid-sync showed "--:--" without
+             * vibrating, and Snooze/Stop presses were silently dropped. */
             s_incoming_count = (int)count_t->value->int32;
             if (s_incoming_count > MAX_ALARMS) s_incoming_count = MAX_ALARMS;
-            s_alarm_count = 0;
+            if (s_incoming_count < 0) s_incoming_count = 0;
             return;
         }
 
@@ -805,6 +850,7 @@ static void inbox_received(DictionaryIterator *it, void *context) {
         Tuple *snooze_t    = dict_find(it, MESSAGE_KEY_ALARM_SNOOZE);
         Tuple *watchsnd_t  = dict_find(it, MESSAGE_KEY_ALARM_WATCH_SOUND);
         Tuple *vibepat_t   = dict_find(it, MESSAGE_KEY_ALARM_WATCH_VIBE_PATTERN);
+        Tuple *watchstop_t = dict_find(it, MESSAGE_KEY_ALARM_WATCH_STOP);
 
         if (!hour_t || !min_t || !ena_t) return;
 
@@ -824,6 +870,7 @@ static void inbox_received(DictionaryIterator *it, void *context) {
         s_snooze_min[idx] = (snooze_t && snooze_t->value->int32 > 0 && snooze_t->value->int32 <= 60)
                             ? (uint8_t)snooze_t->value->int32 : 9;
         s_watch_sound[idx] = (watchsnd_t && watchsnd_t->value->int32 != 0) ? 1 : 0;
+        s_watch_stop[idx] = (watchstop_t && watchstop_t->value->int32 == 0) ? 0 : 1;
         s_watch_vibe_pat[idx] = (vibepat_t && vibepat_t->value->int32 >= 0 && vibepat_t->value->int32 <= 3)
                                 ? (uint8_t)vibepat_t->value->int32 : 0;
 
@@ -837,6 +884,10 @@ static void inbox_received(DictionaryIterator *it, void *context) {
         if (idx + 1 > s_alarm_count) s_alarm_count = idx + 1;
 
     } else if (cmd == CMD_SYNC_DONE) {
+        if (s_incoming_count >= 0) {
+            s_alarm_count = s_incoming_count;   /* drops entries beyond the new list */
+            s_incoming_count = -1;
+        }
         save_alarms();
         schedule_wakeups();
         menu_layer_reload();
@@ -875,10 +926,20 @@ static void inbox_received(DictionaryIterator *it, void *context) {
         int idx = idx_t ? (int)idx_t->value->int32 : 0;
         bool incoming_phone_phase = (phase_t && phase_t->value->int32 == 1);
         if (s_pre_window == NULL) {
+            /* The phone now opens this app to deliver a pre-alert, so a phase-0 message can
+             * arrive after the user already answered this occurrence from the watch's own
+             * wakeup. Don't raise it a second time. (Phase 1 always shows: the phone rings.) */
+            if (!incoming_phone_phase && occurrence_handled(idx)) {
+                APP_LOG(APP_LOG_LEVEL_INFO, "CMD_PRE_ALERT: alarm[%d] already handled — ignoring", idx);
+                return;
+            }
             s_pre_alert_phone_phase = incoming_phone_phase;
             /* phase 1 = phone already ringing now; phase 0 = phone rings at clock_fire−25s */
             s_pre_phone_fire_at = incoming_phone_phase ? time(NULL) : phone_fire_for_alarm(idx);
             pre_alert_show(idx);
+            /* Alert raised by the phone rather than by our own wakeup: make sure the
+             * following occurrence has one. */
+            schedule_wakeups();
         } else {
             /* Pre-alert already open — only upgrade to phone-phase, never downgrade.
              * The watch may have opened via its own phone-phase wakeup already. */
@@ -1076,9 +1137,21 @@ static void pre_alert_stop_vibe(void) {
  * app while still inside that occurrence's window doesn't immediately re-trigger it. */
 static void mark_occurrence_handled(int idx) {
     if (idx < 0 || idx >= s_alarm_count) return;
-    s_handled_fire[idx] = next_trigger_for(s_alarms[idx].hour, s_alarms[idx].minute,
-                                           s_alarms[idx].active_days, s_alarms[idx].freq,
-                                           s_alarms[idx].parity);
+    time_t fire = next_trigger_for(s_alarms[idx].hour, s_alarms[idx].minute,
+                                   s_alarms[idx].active_days, s_alarms[idx].freq,
+                                   s_alarms[idx].parity);
+    /* Only an occurrence whose pre-alert window we are inside can be "handled". Once its
+     * clock time has passed (phone-phase or snoozed alert) next_trigger_for() already points
+     * at the NEXT occurrence, and marking that one suppressed the next day's alert. */
+    if (fire - time(NULL) <= PRE_ALERT_OFFSET_S) s_handled_fire[idx] = fire;
+}
+
+/* True if the user already answered the occurrence of alarm idx that is coming up next. */
+static bool occurrence_handled(int idx) {
+    if (idx < 0 || idx >= s_alarm_count || s_handled_fire[idx] == 0) return false;
+    return s_handled_fire[idx] == next_trigger_for(s_alarms[idx].hour, s_alarms[idx].minute,
+                                                   s_alarms[idx].active_days, s_alarms[idx].freq,
+                                                   s_alarms[idx].parity);
 }
 
 static void pre_alert_up_click(ClickRecognizerRef recognizer, void *context) {
@@ -1113,6 +1186,7 @@ static void pre_alert_down_click(ClickRecognizerRef recognizer, void *context) {
     /* DOWN = Stop: dismiss watch alert, phone alarm will still fire at T.
      * Schedule a phone-phase wakeup at T-25s so the watch wakes itself to show
      * the 2-button phone-phase pre-alert when the phone rings. */
+    if (!watch_stop_allowed(s_pre_alert_idx)) return;   /* snooze-only alarm */
     pre_alert_stop_vibe();
     int idx = s_pre_alert_idx;
     if (idx >= 0 && idx < s_alarm_count) {
@@ -1131,10 +1205,14 @@ static void pre_alert_down_click(ClickRecognizerRef recognizer, void *context) {
         s_snooze_at[idx] = 0;
         time_t now = time(NULL);
         time_t phone_time = s_pre_phone_fire_at;
-        if (phone_time > now + 1 + PHONE_PHASE_LEAD_S) {
-            s_phonephase_at[idx] = phone_time - PHONE_PHASE_LEAD_S;
-        } else if (phone_time > now + 1) {
-            s_phonephase_at[idx] = now + 1;
+        /* The re-wake must not land while the result screen is still up: the stopped alert's
+         * window is only torn down when that screen closes, so a wakeup arriving before then
+         * found "an alert already open", was skipped, and the watch stayed silent while the
+         * phone rang. Never schedule it before the result screen has closed and the app exited. */
+        time_t earliest = now + RESULT_SHOW_MS / 1000 + 3;
+        if (phone_time > now + 1) {
+            time_t at = phone_time - PHONE_PHASE_LEAD_S;
+            s_phonephase_at[idx] = (at > earliest) ? at : earliest;
         } else {
             s_phonephase_at[idx] = 0;
             APP_LOG(APP_LOG_LEVEL_WARNING,
@@ -1151,6 +1229,7 @@ static void pre_alert_down_click(ClickRecognizerRef recognizer, void *context) {
 
 static void pre_alert_select_click(ClickRecognizerRef recognizer, void *context) {
     /* SELECT = Silence: stop vibration, tell phone to silence + disable, show result */
+    if (!watch_stop_allowed(s_pre_alert_idx)) return;   /* snooze-only alarm */
     pre_alert_stop_vibe();
     int idx = s_pre_alert_idx;
     if (idx >= 0 && idx < s_alarm_count) {
@@ -1161,16 +1240,20 @@ static void pre_alert_select_click(ClickRecognizerRef recognizer, void *context)
         }
         s_snooze_at[idx] = 0;       /* cancel any pending snooze/phone-phase for this alarm */
         s_phonephase_at[idx] = 0;
-        s_alarms[idx].enabled = false;
+        /* The phone only skips THIS occurrence of a repeating alarm — it stays enabled there.
+         * Switching it off here left the watch with no wakeup for the next occurrence (until
+         * some later sync), so the phone rang alone. Only a one-shot alarm is finished. */
+        if (s_alarms[idx].freq == FREQ_ONCE) s_alarms[idx].enabled = false;
         save_alarms();
         send_command(CMD_SILENCE, idx);
     }
-    /* Alarm is now disabled — fill the reserved slot with the next soonest alarm */
+    /* Re-fill the wakeup slots (this occurrence is marked handled, so it is not re-shown) */
     schedule_wakeups();
     show_result_window(RESULT_CANCELLED, true);
 }
 
 static void pre_alert_back_click(ClickRecognizerRef recognizer, void *context) {
+    if (!watch_stop_allowed(s_pre_alert_idx)) return;   /* snooze-only alarm: BACK must not dismiss */
     pre_alert_down_click(recognizer, context);
 }
 
@@ -1287,11 +1370,14 @@ static void pre_alert_window_load(Window *window) {
     /* Cancel-phone icon — hint strip, centred on the SELECT button */
     s_pre_icon_layer = layer_create(GRect(HINT_X + 4, PA_MID_CY - PA_MIDICON_H / 2, HINT_W - 8, PA_MIDICON_H));
     layer_set_update_proc(s_pre_icon_layer, cancel_phone_update_proc);
+    /* Snooze-only alarm: no Silence/Stop on the watch, so hide those hints. */
+    const bool stop_ok = watch_stop_allowed(s_pre_alert_idx);
+    layer_set_hidden(s_pre_icon_layer, !stop_ok);
     layer_add_child(root, s_pre_icon_layer);
 
     /* "Stop" — hint strip, centred on the DOWN button.
      * Hidden in phone-phase (alarm already firing) — only Snooze and Cancel available. */
-    if (!s_pre_alert_phone_phase) {
+    if (!s_pre_alert_phone_phase && stop_ok) {
         s_pre_hint_down_layer = text_layer_create(GRect(HINT_X + 2, PA_DN_CY - PA_HINT_H / 2, HINT_W - 4, PA_HINT_H));
         text_layer_set_background_color(s_pre_hint_down_layer, GColorClear);
         text_layer_set_text_color(s_pre_hint_down_layer, GColorWhite);
@@ -1415,7 +1501,7 @@ static void result_window_load(Window *window) {
     window_set_click_config_provider(window, result_click_config);
 
     /* Auto-dismiss after 5 seconds */
-    s_result_timer = app_timer_register(5000, result_window_dismiss_callback, NULL);
+    s_result_timer = app_timer_register(RESULT_SHOW_MS, result_window_dismiss_callback, NULL);
 }
 
 static void result_window_unload(Window *window) {

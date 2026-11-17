@@ -314,6 +314,31 @@
 
             </LinearLayout>
 
+            <!-- Watch can stop: [icon][switch][label fills]. Off = watch may only snooze. -->
+            <LinearLayout style="@style/ExpandedRow">
+
+                <ImageView
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:src="@drawable/ic_watch"
+                    android:tint="?attr/colorOnSurfaceVariant"
+                    android:contentDescription="Watch can stop alarm"/>
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switch_watch_can_stop"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"/>
+
+                <TextView
+                    android:id="@+id/text_watch_can_stop_label"
+                    style="@style/DropdownValue"
+                    android:layout_marginStart="4dp"
+                    android:textAlignment="textEnd"
+                    android:text="Watch can stop alarm"/>
+
+            </LinearLayout>
+
             <!-- Icon: [emoji preview][label fills][current icon name tappable] -->
             <LinearLayout style="@style/ExpandedRow">
 

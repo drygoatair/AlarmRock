@@ -66,6 +66,14 @@ class AlarmFiringActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // The alarm can be snoozed or dismissed (e.g. from the watch) while this screen is still
+        // being launched — AlarmService.finishCurrent() then finds nothing to close and the
+        // screen would appear afterwards with no alarm behind it. Never show in that case.
+        if (!AlarmService.isRinging) {
+            finish()
+            return
+        }
         current = WeakReference(this)
 
         // Modern API (27+): tell the system this activity may show over the lock screen
@@ -129,6 +137,10 @@ class AlarmFiringActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (!AlarmService.isRinging) {   // stopped while we were not in front — nothing to show
+            finish()
+            return
+        }
         updateNowAndDelta()
         clockHandler.removeCallbacks(clockTick)
         clockHandler.postDelayed(clockTick, 10_000L)

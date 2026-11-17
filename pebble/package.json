@@ -39,7 +39,8 @@
       "ALARM_PHASE",
       "ALARM_SNOOZE",
       "ALARM_WATCH_SOUND",
-      "ALARM_WATCH_VIBE_PATTERN"
+      "ALARM_WATCH_VIBE_PATTERN",
+      "ALARM_WATCH_STOP"
     ],
     "companionApp": {
       "android": {

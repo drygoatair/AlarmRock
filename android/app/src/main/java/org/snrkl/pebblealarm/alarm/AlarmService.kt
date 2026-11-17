@@ -23,6 +23,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.snrkl.pebblealarm.MainActivity
 import org.snrkl.pebblealarm.R
 import org.snrkl.pebblealarm.data.Alarm
@@ -38,6 +39,15 @@ class AlarmService : Service() {
         private const val NOTIFICATION_ID = 1001
         const val ACTION_DISMISS = "org.snrkl.pebblealarm.ACTION_DISMISS"
         const val ACTION_SNOOZE  = "org.snrkl.pebblealarm.ACTION_SNOOZE"
+
+        /**
+         * True from the moment an alarm starts firing until it is dismissed or snoozed (from
+         * the phone or the watch). AlarmFiringActivity checks this so it never lingers — or
+         * newly appears — once the alarm it belongs to has stopped.
+         */
+        @Volatile
+        var isRinging = false
+            private set
     }
 
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
@@ -57,6 +67,7 @@ class AlarmService : Service() {
         when (intent?.action) {
             ACTION_DISMISS -> {
                 Log.i(TAG, "Dismiss")
+                isRinging = false
                 getSystemService(android.app.NotificationManager::class.java).cancel(NOTIFICATION_ID)
                 AlarmFiringActivity.finishCurrent()
                 // Independent scope: service scope is cancelled by stopSelf() before send completes.
@@ -70,6 +81,7 @@ class AlarmService : Service() {
             ACTION_SNOOZE -> {
                 val alarmId = intent.getIntExtra("alarm_id", -1)
                 Log.i(TAG, "Snooze alarm id=$alarmId")
+                isRinging = false
                 getSystemService(android.app.NotificationManager::class.java).cancel(NOTIFICATION_ID)
                 AlarmFiringActivity.finishCurrent()
                 val appCtx = applicationContext
@@ -81,6 +93,7 @@ class AlarmService : Service() {
 
         val alarmId = intent?.getIntExtra("alarm_id", -1) ?: -1
         Log.i(TAG, "Firing alarm id=$alarmId")
+        isRinging = true
 
         startForeground(
             NOTIFICATION_ID,
@@ -117,18 +130,31 @@ class AlarmService : Service() {
             if (alarm?.soundEnabled != false) startRingtone(alarm?.ringtoneUri ?: "")
             if (alarm?.phoneVibrateEnabled != false) startVibration(alarm?.phoneVibratePattern ?: VibrationPattern.SHORT_PULSE)
 
-            /* Notify watch — show 2-button pre-alert (phone-phase: no Stop button) */
-            if (alarm?.enabled == true && alarm.watchVibrateEnabled) {
+            // Refresh the notification with the real label and snooze length. This must happen
+            // BEFORE the watch round-trip below and only while still ringing: it used to run
+            // after it, so a snooze/dismiss arriving during that (slow) send tore the service
+            // down first and this then re-posted the notification from a dead service. Its
+            // full-screen intent re-opened the alarm screen with nothing left to close it.
+            // Posting on the main thread — where the dismiss and onDestroy run — rules out
+            // interleaving with the teardown.
+            if (alarm != null) {
+                withContext(Dispatchers.Main) {
+                    if (isRinging) {
+                        getSystemService(NotificationManager::class.java)
+                            .notify(NOTIFICATION_ID, buildNotification(
+                                alarm.label.ifBlank { "Alarm" }, alarmId, alarm.snoozeDuration
+                            ))
+                    }
+                }
+            }
+
+            /* Notify watch — show 2-button pre-alert (phone-phase: no Stop button).
+             * Not gated on alarm.enabled: a Once alarm is switched off by AlarmReceiver the
+             * moment it fires, which usually wins the race with this lookup. */
+            if (alarm != null && alarm.watchVibrateEnabled) {
                 val all   = repo.getAll()
                 val index = all.indexOfFirst { it.id == alarmId }
                 if (index >= 0) PebbleSender.sendPreAlert(applicationContext, index, phonePhase = true)
-            }
-
-            if (alarm != null) {
-                getSystemService(NotificationManager::class.java)
-                    .notify(NOTIFICATION_ID, buildNotification(
-                        alarm.label.ifBlank { "Alarm" }, alarmId, alarm.snoozeDuration
-                    ))
             }
         }
 
@@ -138,6 +164,7 @@ class AlarmService : Service() {
     override fun onDestroy() {
         super.onDestroy()
         Log.i(TAG, "onDestroy — stopping ringtone, vibrator, wakelock")
+        isRinging = false
         scope.cancel()
         ringtone?.stop()
         ringtone = null

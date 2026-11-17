@@ -23,6 +23,7 @@ object PebbleKeys {
     val KEY_ALARM_SNOOZE: UInt     = 10014u   // per-alarm snooze duration in minutes (watch snooze pre-alert timing)
     val KEY_ALARM_WATCH_SOUND: UInt = 10015u  // 1 = play Casio-style beep on the watch during the alarm
     val KEY_ALARM_WATCH_VIBE_PATTERN: UInt = 10016u  // VibrationPattern ordinal for the watch pre-alert vibe
+    val KEY_ALARM_WATCH_STOP: UInt = 10017u   // 1 = watch may stop/silence the alarm (default); 0 = watch can only snooze
 
     // COMMAND values (sent as Int32)
     const val CMD_SYNC_REQUEST: Int  = 0   // Watch → Phone: send full alarm list

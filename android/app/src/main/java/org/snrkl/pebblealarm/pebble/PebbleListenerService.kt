@@ -178,6 +178,10 @@ class PebbleListenerService : BasePebbleListenerService() {
         return withContext(Dispatchers.IO) {
             val alarm = AlarmRepository(applicationContext).getAll().getOrNull(index)
                 ?: return@withContext ReceiveResult.Nack
+            if (!alarm.watchCanStop) {
+                Log.i(TAG, "Silence ignored for alarm[$index] '${alarm.label}' — watch may only snooze")
+                return@withContext ReceiveResult.Ack
+            }
             // Cancel this firing so the phone does not ring
             AlarmScheduler.cancel(applicationContext, alarm)
             // Reschedule strictly skipping today — avoids re-firing 25 s later if alarm time
@@ -193,11 +197,17 @@ class PebbleListenerService : BasePebbleListenerService() {
         }
     }
 
-    private fun handleDismiss(data: Map<UInt, PebbleDictionaryItem>): ReceiveResult {
+    private suspend fun handleDismiss(data: Map<UInt, PebbleDictionaryItem>): ReceiveResult {
         val indexItem = data[PebbleKeys.KEY_ALARM_INDEX]
         if (indexItem !is PebbleDictionaryItem.Int32) return ReceiveResult.Nack
         val index = indexItem.value
         Log.i(TAG, "Dismiss (DOWN) from watch for alarm[$index] — phone alarm left in place")
+
+        val alarm = withContext(Dispatchers.IO) { AlarmRepository(applicationContext).getAll().getOrNull(index) }
+        if (alarm != null && !alarm.watchCanStop) {
+            Log.i(TAG, "Dismiss ignored for alarm[$index] '${alarm.label}' — watch may only snooze")
+            return ReceiveResult.Ack
+        }
 
         // DOWN = user acknowledged the pre-alert vibration; the pending phone alarm
         // fires as planned.  We only stop AlarmService here in case it already started

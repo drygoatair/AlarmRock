@@ -121,8 +121,11 @@ class AlarmViewModel(app: Application) : AndroidViewModel(app) {
             _syncStatus.tryEmit("Watch not connected — open the app on your Pebble first")
             return@launch
         }
-        PebbleSender.sendAlarmList(getApplication(), AlarmRepository.alarms.value, watch)
-        _syncStatus.tryEmit("Synced ${AlarmRepository.alarms.value.size} alarm(s) to watch")
+        val sent = PebbleSender.sendAlarmList(getApplication(), AlarmRepository.alarms.value, watch)
+        _syncStatus.tryEmit(
+            if (sent) "Synced ${AlarmRepository.alarms.value.size} alarm(s) to watch"
+            else "Sync failed — open Alarm Rock on your Pebble and try again"
+        )
     }
 
     // -------------------------------------------------------------------------

@@ -240,6 +240,13 @@ class AlarmAdapter(
                 onUpdate(alarm.copy(watchSoundEnabled = checked))
             }
 
+            // Watch can stop row
+            binding.switchWatchCanStop.setOnCheckedChangeListener(null)
+            binding.switchWatchCanStop.isChecked = alarm.watchCanStop
+            binding.switchWatchCanStop.setOnCheckedChangeListener { _, checked ->
+                onUpdate(alarm.copy(watchCanStop = checked))
+            }
+
             // Icon row
             val currentIcon = AlarmIcons.forIndex(alarm.iconIndex)
             binding.textIconPreview.text = currentIcon.emoji
