@@ -16,6 +16,7 @@ import kotlinx.coroutines.withContext
 import org.snrkl.pebblealarm.alarm.AlarmScheduler
 import org.snrkl.pebblealarm.alarm.AlarmService
 import org.snrkl.pebblealarm.data.AlarmRepository
+import org.snrkl.pebblealarm.data.RepeatFrequency
 import org.snrkl.pebblealarm.data.SyncStateRepository
 import java.util.UUID
 
@@ -176,7 +177,8 @@ class PebbleListenerService : BasePebbleListenerService() {
         Log.i(TAG, "Silence requested by watch for alarm[$index]")
 
         return withContext(Dispatchers.IO) {
-            val alarm = AlarmRepository(applicationContext).getAll().getOrNull(index)
+            val repo = AlarmRepository(applicationContext)
+            val alarm = repo.getAll().getOrNull(index)
                 ?: return@withContext ReceiveResult.Nack
             if (!alarm.watchCanStop) {
                 Log.i(TAG, "Silence ignored for alarm[$index] '${alarm.label}' — watch may only snooze")
@@ -184,6 +186,12 @@ class PebbleListenerService : BasePebbleListenerService() {
             }
             // Cancel this firing so the phone does not ring
             AlarmScheduler.cancel(applicationContext, alarm)
+            // A silenced Once alarm is spent, exactly as if it had fired: disable it so the
+            // list shows it off and a reboot / app start (scheduleAll) does not re-arm it.
+            // The watch does the same locally when SELECT is pressed.
+            if (alarm.repeatFrequency == RepeatFrequency.ONCE) {
+                repo.setEnabled(alarm.id, false)
+            }
             // Reschedule strictly skipping today — avoids re-firing 25 s later if alarm time
             // is still in the future when SELECT is pressed at T-1min
             AlarmScheduler.scheduleSkippingToday(applicationContext, alarm)
