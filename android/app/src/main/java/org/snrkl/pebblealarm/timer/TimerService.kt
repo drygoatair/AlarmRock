@@ -21,6 +21,7 @@ import androidx.core.app.NotificationCompat
 import org.snrkl.pebblealarm.App
 import org.snrkl.pebblealarm.MainActivity
 import org.snrkl.pebblealarm.R
+import org.snrkl.pebblealarm.alarm.AlarmAudioFocus
 
 /**
  * Keeps timers running and rings them when they expire.
@@ -167,6 +168,8 @@ class TimerService : Service() {
 
         // Earliest-created firing timer wins when several go off together, so which tone plays is
         // deterministic rather than a function of list order.
+        // Ask playing media to pause for the tone; stopAlerting releases it so the media resumes.
+        AlarmAudioFocus.acquire(applicationContext, AlarmAudioFocus.OWNER_TIMER)
         val chosen = TimerRepository.firingRingtoneUri(applicationContext)
         val uri = if (chosen.isNotBlank()) android.net.Uri.parse(chosen)
                   else RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
@@ -306,6 +309,7 @@ class TimerService : Service() {
         fun stopAlerting(context: Context) {
             runCatching { ringtone?.stop() }
             ringtone = null
+            AlarmAudioFocus.release(context, AlarmAudioFocus.OWNER_TIMER)
             runCatching { vibratorOf(context).cancel() }
             alerting = false
         }

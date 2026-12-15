@@ -168,6 +168,7 @@ class AlarmService : Service() {
         scope.cancel()
         ringtone?.stop()
         ringtone = null
+        AlarmAudioFocus.release(this, AlarmAudioFocus.OWNER_ALARM)   // lets paused media resume
         vibrator?.cancel()
         vibrator = null
         if (wakeLock?.isHeld == true) wakeLock?.release()
@@ -253,6 +254,11 @@ class AlarmService : Service() {
         // Ringtone object, which keeps looping forever and survives dismiss (only the newest
         // reference gets stopped in onDestroy).
         ringtone?.stop()
+        // Already dismissed/snoozed while the alarm was being looked up: starting now would leave
+        // a tone (and held audio focus) behind with no service left to stop it.
+        if (!isRinging) return
+        // Ask playing media to pause for the alarm; released in onDestroy so it resumes after.
+        AlarmAudioFocus.acquire(this, AlarmAudioFocus.OWNER_ALARM)
         val uri = if (ringtoneUri.isNotBlank()) Uri.parse(ringtoneUri)
                   else RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
         ringtone = RingtoneManager.getRingtone(this, uri)
@@ -266,6 +272,7 @@ class AlarmService : Service() {
         scope.launch {
             kotlinx.coroutines.delay(9 * 60 * 1000L)
             ringtone?.stop()
+            AlarmAudioFocus.release(this@AlarmService, AlarmAudioFocus.OWNER_ALARM)
             Log.i(TAG, "Ringtone auto-stopped after 9 min")
         }
         Log.i(TAG, "Ringtone started (looping): $uri")
