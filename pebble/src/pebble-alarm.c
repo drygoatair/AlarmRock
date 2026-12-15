@@ -167,7 +167,12 @@
 #  define PA_ICON_FONT   s_icon_font_xl          /* 40pt */
 #  define PA_TIME_Y      54
 #  define PA_TIME_H      48
-#  define PA_TIME_FONT   FONT_KEY_LECO_42_NUMBERS
+#  define PA_TIME_FONT   FONT_KEY_GOTHIC_28_BOLD   /* side-by-side SET | NOW clocks */
+#  define PA_CAP_FONT    FONT_KEY_GOTHIC_18_BOLD
+#  define PA_CAP_Y       54
+#  define PA_CAP_H       22
+#  define PA_CLK_Y       74
+#  define PA_CLK_H       32
 #  define PA_DIV_Y       104
 #  define PA_LABEL_Y     108
 #  define PA_LABEL_FONT  FONT_KEY_BITHAM_30_BLACK
@@ -185,7 +190,12 @@
 #  define PA_ICON_FONT   s_icon_font
 #  define PA_TIME_Y      20
 #  define PA_TIME_H      34
-#  define PA_TIME_FONT   FONT_KEY_LECO_32_BOLD_NUMBERS
+#  define PA_TIME_FONT   FONT_KEY_GOTHIC_18_BOLD   /* side-by-side SET | NOW clocks */
+#  define PA_CAP_FONT    FONT_KEY_GOTHIC_14_BOLD
+#  define PA_CAP_Y       18
+#  define PA_CAP_H       16
+#  define PA_CLK_Y       32
+#  define PA_CLK_H       22
 #  define PA_DIV_Y       56
 #  define PA_LABEL_Y     58
 #  define PA_LABEL_FONT  FONT_KEY_GOTHIC_14_BOLD
@@ -330,7 +340,11 @@ static MenuLayer  *s_menu_layer;
 static bool        s_pre_alert_phone_phase = false;  /* true = phone fired, show 2-button layout */
 static Window     *s_pre_window = NULL;
 static TextLayer  *s_pre_header_layer = NULL;
-static TextLayer  *s_pre_time_layer = NULL;
+static TextLayer  *s_pre_time_layer = NULL;      /* the time the alarm is SET for */
+static TextLayer  *s_pre_set_cap_layer = NULL;   /* "SET" caption */
+static TextLayer  *s_pre_now_cap_layer = NULL;   /* "NOW" caption */
+static TextLayer  *s_pre_now_layer = NULL;       /* the actual current time (live) */
+static Layer      *s_pre_vsep_layer = NULL;      /* vertical rule between the two clocks */
 static Layer      *s_pre_divider_layer = NULL;
 static TextLayer  *s_pre_hint_up_layer = NULL;
 static TextLayer  *s_pre_hint_down_layer = NULL;
@@ -338,6 +352,7 @@ static Layer      *s_pre_icon_layer = NULL;
 static TextLayer  *s_pre_alarm_icon_layer = NULL;
 static int         s_pre_alert_idx = -1;
 static char        s_pre_time_buf[8];
+static char        s_pre_now_buf[8];
 static AppTimer   *s_vibe_timer = NULL;
 /* Wall-clock time the phone will actually ring for the pre-alert currently on screen.
  * Captured when the pre-alert is shown so pre_alert_down_click can arm the phone-phase
@@ -1300,6 +1315,19 @@ static void result_icon_update_proc(Layer *layer, GContext *ctx) {
     draw_cancel_phone_icon(ctx, layer_get_bounds(layer));
 }
 
+/* Refresh the live "NOW" clock text (same HH:MM style as the set time). */
+static void update_pre_now_text(void) {
+    time_t t = time(NULL);
+    struct tm *lt = localtime(&t);
+    snprintf(s_pre_now_buf, sizeof(s_pre_now_buf), "%02d:%02d", lt->tm_hour, lt->tm_min);
+}
+
+static void pre_alert_tick_handler(struct tm *tick_time, TimeUnits units_changed) {
+    if (!s_pre_now_layer) return;
+    update_pre_now_text();
+    layer_mark_dirty(text_layer_get_layer(s_pre_now_layer));
+}
+
 static void pre_alert_window_load(Window *window) {
     Layer *root = window_get_root_layer(window);
     window_set_background_color(window, GColorBlack);
@@ -1329,14 +1357,34 @@ static void pre_alert_window_load(Window *window) {
         layer_add_child(root, text_layer_get_layer(s_pre_alarm_icon_layer));
     }
 
-    /* Time — sits in the time zone above the divider */
-    s_pre_time_layer = text_layer_create(GRect(4, PA_TIME_Y, HINT_X - 4, PA_TIME_H));
-    text_layer_set_background_color(s_pre_time_layer, GColorClear);
-    text_layer_set_text_color(s_pre_time_layer, GColorWhite);
-    text_layer_set_font(s_pre_time_layer, fonts_get_system_font(PA_TIME_FONT));
-    text_layer_set_text_alignment(s_pre_time_layer, PA_ALIGN);
-    text_layer_set_text(s_pre_time_layer, s_pre_time_buf);
-    layer_add_child(root, text_layer_get_layer(s_pre_time_layer));
+    /* Two clocks side by side in the time zone above the divider, so a snoozed re-fire is not
+     * mistaken for a fresh alarm: the time the alarm is SET for (left, dimmer) and the actual
+     * time NOW (right, bright, live). Each has a small caption; a vertical rule separates them. */
+    const int col_x  = 2;
+    const int col_w  = (HINT_X - col_x) / 2;
+    const int right_x = col_x + col_w;
+    const GColor set_color = PBL_IF_COLOR_ELSE(GColorLightGray, GColorWhite);
+
+    s_pre_set_cap_layer = text_layer_create(GRect(col_x, PA_CAP_Y, col_w, PA_CAP_H));
+    s_pre_now_cap_layer = text_layer_create(GRect(right_x, PA_CAP_Y, col_w, PA_CAP_H));
+    s_pre_time_layer    = text_layer_create(GRect(col_x, PA_CLK_Y, col_w, PA_CLK_H));
+    s_pre_now_layer     = text_layer_create(GRect(right_x, PA_CLK_Y, col_w, PA_CLK_H));
+    TextLayer *tl[4]  = { s_pre_set_cap_layer, s_pre_now_cap_layer, s_pre_time_layer, s_pre_now_layer };
+    const char *tx[4] = { "SET", "NOW", s_pre_time_buf, s_pre_now_buf };
+    GColor tc[4]      = { set_color, GColorWhite, set_color, GColorWhite };
+    update_pre_now_text();
+    for (int i = 0; i < 4; i++) {
+        text_layer_set_background_color(tl[i], GColorClear);
+        text_layer_set_text_color(tl[i], tc[i]);
+        text_layer_set_font(tl[i], fonts_get_system_font(i < 2 ? PA_CAP_FONT : PA_TIME_FONT));
+        text_layer_set_text_alignment(tl[i], GTextAlignmentCenter);
+        text_layer_set_text(tl[i], tx[i]);
+        layer_add_child(root, text_layer_get_layer(tl[i]));
+    }
+    s_pre_vsep_layer = layer_create(GRect(right_x, PA_CAP_Y + 2, 1, PA_CLK_Y + PA_CLK_H - PA_CAP_Y - 4));
+    layer_set_update_proc(s_pre_vsep_layer, divider_update_proc);
+    layer_add_child(root, s_pre_vsep_layer);
+    tick_timer_service_subscribe(MINUTE_UNIT, pre_alert_tick_handler);
 
     /* Divider — 1px horizontal rule */
     s_pre_divider_layer = layer_create(GRect(0, PA_DIV_Y, HINT_X, 1));
@@ -1393,6 +1441,11 @@ static void pre_alert_window_load(Window *window) {
 static void pre_alert_window_unload(Window *window) {
     s_pre_alert_phone_phase = false;
     pre_alert_stop_vibe();
+    tick_timer_service_unsubscribe();
+    text_layer_destroy(s_pre_set_cap_layer);   s_pre_set_cap_layer  = NULL;
+    text_layer_destroy(s_pre_now_cap_layer);   s_pre_now_cap_layer  = NULL;
+    text_layer_destroy(s_pre_now_layer);       s_pre_now_layer      = NULL;
+    layer_destroy(s_pre_vsep_layer);           s_pre_vsep_layer     = NULL;
     text_layer_destroy(s_pre_header_layer);    s_pre_header_layer   = NULL;
     text_layer_destroy(s_pre_time_layer);      s_pre_time_layer     = NULL;
     layer_destroy(s_pre_divider_layer);        s_pre_divider_layer  = NULL;
